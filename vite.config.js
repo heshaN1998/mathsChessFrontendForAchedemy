@@ -7,9 +7,5 @@ export default defineConfig({
   build: {
     outDir: 'build-output',
   },
-  devtools: {
-    // Remove this `apply` property to enable devtools for build as well
-    apply: 'serve',
-  },
   plugins: [react(), tailwindcss()],
 })
