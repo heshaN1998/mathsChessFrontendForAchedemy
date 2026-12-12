@@ -32,6 +32,14 @@
 @keyframes signal-pulse { 0%, 100% { opacity: .42; transform: scale(.82); box-shadow: 0 0 3px currentColor; } 50% { opacity: 1; transform: scale(1.12); box-shadow: 0 0 18px currentColor, 0 0 32px currentColor; } }
 @media (prefers-reduced-motion: reduce) { .signal-bubble { animation: none; } }
 
+.credentials-banner { overflow: hidden; }
+.credentials-marquee { display: flex; width: max-content; animation: credentials-scroll 34s linear infinite; }
+.credentials-banner:hover .credentials-marquee { animation-play-state: paused; }
+.credentials-track { display: flex; flex: 0 0 auto; align-items: center; gap: 2.5rem; margin: 0; padding: .72rem 1.25rem; color: #e2e8f0; font-size: .8rem; font-weight: 600; letter-spacing: .025em; white-space: nowrap; }
+.credentials-separator { color: #40E0D0; font-size: .65rem; }
+@keyframes credentials-scroll { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .credentials-marquee { width: 100%; animation: none; } .credentials-track { justify-content: center; white-space: normal; text-align: center; } .credentials-track[aria-hidden="true"] { display: none; } }
+
 .loading-screen { position: relative; isolation: isolate; display: grid; min-height: 100svh; place-items: center; overflow: hidden; padding: clamp(1rem, 4vw, 3rem); color: #f5f7fa; background: radial-gradient(ellipse at 18% 18%, #1d4e83 0%, transparent 42%), radial-gradient(ellipse at 88% 78%, #163b68 0%, transparent 44%), linear-gradient(135deg, #061a33 0%, #0a2342 52%, #102a48 100%); animation: loading-appear .4s ease-out both; }
 .loading-screen::before, .loading-screen::after { position: absolute; z-index: -1; width: min(42rem, 75vw); aspect-ratio: 1; border: 1px solid #ffffff0b; border-radius: 50%; content: ""; }
 .loading-screen::before { top: -28rem; left: -18rem; box-shadow: 0 0 0 3rem #ffffff05, 0 0 0 7rem #ffffff03; }

@@ -349,7 +349,7 @@ function TopicExperience({ topic, frame }) {
             <span className="signal-bubble signal-green" />
           </div>
         </div>
-        <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-2 text-sm text-slate-400">Mathematics teaching <span className="rounded-full border border-[#40E0D0]/30 bg-[#40E0D0]/10 px-2.5 py-1 font-semibold text-[#b7fbf4]">Grades 6–13</span><span aria-hidden="true">·</span> Chess Training for Kids and Youth <span className="rounded-full border border-[#40E0D0]/30 bg-[#40E0D0]/10 px-2.5 py-1 font-semibold text-[#b7fbf4]">(Ages 5–20)</span></p>
+        <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-2 text-base leading-relaxed text-slate-400 [text-shadow:0_0_5px_#40e0d044,0_0_14px_#40e0d066] sm:text-lg">Mathematics teaching <span className="rounded-full border border-[#40E0D0]/45 bg-[#40E0D0]/[0.12] px-3 py-1.5 text-sm font-semibold text-[#b7fbf4] shadow-[0_0_8px_#40E0D066,0_0_22px_#40E0D044,inset_0_0_10px_#40E0D022] sm:text-base">Grades 6–13</span><span aria-hidden="true">·</span> Chess Training for Kids and Youth <span className="rounded-full border border-[#40E0D0]/45 bg-[#40E0D0]/[0.12] px-3 py-1.5 text-sm font-semibold text-[#b7fbf4] shadow-[0_0_8px_#40E0D066,0_0_22px_#40E0D044,inset_0_0_10px_#40E0D022] sm:text-base">(Ages 5–20)</span></p>
         <h1 className="mt-6 font-serif text-[clamp(2.4rem,6vw,4.5rem)] leading-[1.02] tracking-tight">Learn with clarity.<br /><em className="text-gold">Think beyond.</em></h1>
         <p className="mt-6 max-w-lg text-lg leading-relaxed text-slate-300">Build knowledge, sharpen your thinking and find confidence in every challenge ’ in mathematics and chess.</p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -656,7 +656,6 @@ function Contact() {
 
 function Footer() {
   return <footer className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#041225]/95 py-2.5 text-xs text-slate-300 shadow-[0_-12px_40px_#020b1880] backdrop-blur-xl"><div className={`${wrap} flex flex-col gap-2 text-white`}>
-    <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-4 gap-y-1 border-b border-white/10 pb-2 text-[0.65rem] text-slate-300 sm:gap-x-5 sm:text-xs">{navLinks.map(([label, href]) => <AppLink key={href} to={href} className="transition hover:text-[#b7fbf4]">{label}</AppLink>)}</nav>
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1"><p className="footer-tagline text-xs font-semibold sm:text-sm">Learn with clarity. Think beyond.</p><p className="footer-motto hidden text-[0.65rem] text-slate-400 xl:block">The road to becoming a thinker beyond the frame.</p><p className="ml-auto text-[0.65rem] sm:text-xs">© {new Date().getFullYear()} W.M.H.S. Wickramarathana</p></div>
   </div></footer>
 }
@@ -1021,6 +1020,16 @@ function NotFound() {
 
 function routePath() { return window.location.pathname.split('/').filter(Boolean).join('/') ? '/' + window.location.pathname.split('/').filter(Boolean).join('/') : '/' }
 
+function CredentialsBanner() {
+  const credentials = 'B.Sc. in Physical Science · Comprehensive Master’s in Java Development · Oracle Certified Java Developer'
+  return <section aria-label="Academic and professional credentials" className="credentials-banner border-y border-[#40E0D0]/20 bg-[#0b2038] text-white">
+    <div className="credentials-marquee" role="marquee">
+      {[0, 1].map(copy => <p key={copy} aria-hidden={copy === 1 ? 'true' : undefined} className="credentials-track">{credentials}<span className="credentials-separator" aria-hidden="true">✦</span></p>)}
+    </div>
+    <span className="sr-only">{credentials}</span>
+  </section>
+}
+
 function App() {
   const [path, setPath] = useState(routePath())
   useEffect(() => {
@@ -1037,6 +1046,6 @@ function App() {
   else if (path === '/about') page = <AboutPage />
   else if (path === '/contact') page = <Contact />
   else page = <NotFound />
-  return <><Navbar path={path} /><div aria-hidden="true" className="h-[4.5rem]" /><main key={path}>{page}</main><div aria-hidden="true" className="h-24" /><Footer /></>
+  return <><Navbar path={path} /><div aria-hidden="true" className="h-[4.5rem]" /><CredentialsBanner /><main key={path}>{page}</main><div aria-hidden="true" className="h-24" /><Footer /></>
 }
 export default App
