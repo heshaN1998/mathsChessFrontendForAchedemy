@@ -33,9 +33,25 @@ soundtrack.loop = true
 soundtrack.preload = 'auto'
 soundtrack.volume = 0.35
 window.siteSoundtrack = soundtrack
-soundtrack.play().catch(() => {
+const notifySoundtrackState = () => window.dispatchEvent(new Event('site-soundtrack-state'))
+const retrySoundtrackAfterInteraction = async () => {
+  soundtrack.muted = false
+  try {
+    await soundtrack.play()
+    document.removeEventListener('pointerdown', retrySoundtrackAfterInteraction)
+    document.removeEventListener('keydown', retrySoundtrackAfterInteraction)
+  } catch (error) {
+    soundtrack.muted = true
+    console.error('Unable to start the background music after user interaction.', error)
+  }
+  notifySoundtrackState()
+}
+
+soundtrack.play().then(notifySoundtrackState).catch(() => {
   soundtrack.muted = true
-  window.dispatchEvent(new Event('site-soundtrack-state'))
+  notifySoundtrackState()
+  document.addEventListener('pointerdown', retrySoundtrackAfterInteraction, { once: true })
+  document.addEventListener('keydown', retrySoundtrackAfterInteraction, { once: true })
 })
 
 const root = createRoot(document.getElementById('root'))

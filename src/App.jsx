@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import logoUrl from './assets/Neon Green Maths Logo transparent.png'
+import instructorPhotoUrl from './assets/me.jfif'
 
 const courses = [
   { id: 'grade-1-9', number: '01', icon: '∑', title: 'Grade 1–9 Mathematics', description: 'Every child learns differently. The goal is to build confidence, develop mathematical thinking and create a strong foundation for future success.', points: ['Individual attention based on each student’s learning ability.', 'Identify learning difficulties and provide special guidance.', 'Complete coverage of the school mathematics syllabus.', 'Step-by-step problem-solving.', 'Regular exercises, revision and progress assessments.', 'Encourage independent thinking, confidence and academic growth.'], tag: 'Strong foundations' },
@@ -21,7 +22,7 @@ const reasons = [
 ]
 
 const wrap = 'mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12'
-const btn = 'inline-flex min-h-12 items-center justify-center gap-3 rounded-sm px-6 py-3.5 text-sm font-semibold transition duration-200 hover:-translate-y-0.5'
+const btn = 'inline-flex min-h-12 items-center justify-center gap-3 rounded-md px-6 py-3.5 text-sm font-semibold transition duration-200 hover:-translate-y-0.5'
 const eyebrow = 'text-xs font-bold tracking-[0.18em] text-gold'
 const h2 = 'mt-4 font-serif text-4xl leading-tight sm:text-5xl'
 
@@ -215,11 +216,11 @@ function AppLink({ to, children, className = '', onClick, ...props }) {
 }
 
 function BrandLockup({ vertical = false, inverse = false }) {
-  return <span className={`flex items-center ${vertical ? 'flex-col text-center' : 'gap-2.5'}`}>
-    <img src={logoUrl} alt="" aria-hidden="true" className={vertical ? 'h-auto w-64 max-w-full' : 'h-10 w-16 object-contain'} />
+  return <span className={`flex items-center ${vertical ? 'flex-col text-center' : 'gap-2.5 max-[400px]:gap-1.5'}`}>
+    <img src={logoUrl} alt="" aria-hidden="true" className={vertical ? 'h-auto w-64 max-w-full' : 'h-10 w-16 object-contain max-[400px]:h-9 max-[400px]:w-14 max-[360px]:h-8 max-[360px]:w-12'} />
     <span className={vertical ? 'mt-4' : ''}>
-      <span className={`block font-semibold leading-tight tracking-tight ${inverse ? 'text-white' : 'text-navy'} ${vertical ? 'text-2xl' : 'text-base'}`}>Think Beyond</span>
-      <span className={`mt-0.5 block text-[0.58rem] font-semibold tracking-[0.15em] ${inverse ? 'text-cyan-200' : 'text-teal-700'}`}>MATHEMATICS &amp; CHESS</span>
+      <span className={`block font-semibold leading-tight tracking-tight ${inverse ? 'text-white' : 'text-navy'} ${vertical ? 'text-2xl' : 'text-base max-[400px]:text-sm'}`}>Think Beyond</span>
+      <span className={`mt-0.5 block text-[0.58rem] font-semibold tracking-[0.15em] ${inverse ? 'text-cyan-200' : 'text-teal-700'} ${vertical ? '' : 'max-[400px]:text-[0.5rem] max-[400px]:tracking-[0.08em] max-[360px]:hidden'}`}>MATHEMATICS &amp; CHESS</span>
     </span>
   </span>
 }
@@ -283,7 +284,7 @@ function Navbar({ path, language, setLanguage }) {
   const soundButton = (className = '') => <button type="button" role="switch" aria-checked={!muted} onClick={toggleSound} aria-label={soundError ? 'Background music failed to play. Try again.' : muted ? 'Unmute background music' : 'Mute background music'} title={soundError ? 'Try playing music again' : muted ? 'Unmute music' : 'Mute music'} className={`h-10 shrink-0 items-center gap-2 rounded-full border px-2.5 text-xs font-semibold transition ${muted ? 'border-white/20 bg-white/[0.04] text-slate-300 hover:bg-white/10' : 'border-[#40E0D0]/40 bg-[#40E0D0]/10 text-[#b7fbf4] hover:bg-[#40E0D0]/20'} ${className}`}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-5"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d={muted ? 'm16 9 5 6m0-6-5 6' : 'M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13'} /></svg><span>{soundError ? 'Retry' : muted ? 'Off' : 'On'}</span><span aria-hidden="true" className={`relative h-5 w-9 rounded-full p-0.5 transition-colors ${muted ? 'bg-white/15' : 'bg-[#40E0D0]/40'}`}><span className={`block size-4 rounded-full bg-white shadow-sm transition-transform ${muted ? 'translate-x-0' : 'translate-x-4'}`} /></span></button>
   const mathActive = path.startsWith('/mathematics')
   return <header className="site-chrome fixed inset-x-0 top-0 z-50 border-b border-sky-300/15 text-white shadow-[0_8px_24px_#020b1880]">
-    <nav aria-label="Main navigation" className={`${wrap} relative flex min-h-[4.5rem] items-center justify-between gap-4 py-3`}>
+    <nav aria-label="Main navigation" className={`${wrap} relative flex min-h-[4.5rem] items-center justify-between gap-4 py-3 max-[400px]:gap-2 max-[400px]:px-3 max-[360px]:gap-1 max-[360px]:px-2`}>
       <Brand />
       <div id="main-menu" className={`${open ? 'flex' : 'hidden'} absolute right-4 top-[calc(100%+0.75rem)] z-40 w-[min(24rem,calc(100vw-2rem))] flex-col gap-1 rounded-2xl border border-white/15 bg-[#041225]/95 p-3 text-sm font-medium text-white shadow-2xl backdrop-blur-2xl xl:static xl:flex xl:w-auto xl:flex-row xl:items-center xl:gap-1 xl:rounded-none xl:border-0 xl:bg-transparent xl:p-0 xl:text-xs xl:shadow-none xl:backdrop-blur-none 2xl:text-sm`}>
         <div className="mb-1 flex items-center justify-between px-3 py-2 xl:hidden"><span className="font-semibold tracking-wide">{isSinhala ? 'ගවේෂණය කරන්න' : 'Explore'}</span><button type="button" aria-label="Close navigation menu" onClick={() => setOpen(false)} className="grid size-9 place-items-center rounded-full text-xl text-white/80 hover:bg-white/10">×</button></div>
@@ -300,13 +301,15 @@ function Navbar({ path, language, setLanguage }) {
           </div> : <AppLink key={to} to={to} aria-current={path === to ? 'page' : undefined} className={`whitespace-nowrap rounded-lg px-3 py-3 text-left transition-all hover:bg-white/10 hover:text-[#7dd3fc] xl:px-2 xl:py-2.5 2xl:px-3 ${to === '/contact' ? 'border border-sky-300/30 bg-blue-500/10 font-semibold text-white hover:border-sky-300/60 hover:bg-gradient-to-r hover:from-blue-600 hover:to-sky-400 hover:text-white hover:shadow-md' : ''} ${path === to ? 'bg-white/10 font-semibold text-[#7dd3fc] xl:bg-transparent xl:text-[#7dd3fc]' : 'text-white/85'}`} onClick={() => setOpen(false)}><span className="inline-flex items-center gap-2"><NavIcon to={to} />{label}</span></AppLink> })}
         </div>
         {soundButton('mx-auto my-2 inline-flex xl:hidden')}
-        <div className="mx-auto flex items-center gap-1 rounded-xl border border-sky-300/25 bg-[#061a33] p-1 text-xs font-bold shadow-inner xl:hidden" role="group" aria-label="Language / භාෂාව"><button type="button" aria-pressed={!isSinhala} onClick={() => setLanguage('en')} className={`rounded-lg px-3 py-2 transition-all ${!isSinhala ? 'bg-gradient-to-r from-blue-600 to-sky-400 text-white shadow-md' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>EN</button><button type="button" aria-pressed={isSinhala} onClick={() => setLanguage('si')} className={`rounded-lg px-3 py-2 transition-all ${isSinhala ? 'bg-gradient-to-r from-blue-600 to-sky-400 text-white shadow-md' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>සිං</button></div>
         <AppLink to="/contact" className="mt-1 rounded-full bg-amber-500 px-4 py-3 text-center text-xs font-bold text-[#041225] shadow-md transition hover:-translate-y-0.5 hover:bg-[#7dd3fc] xl:hidden" onClick={() => setOpen(false)}>{isSinhala ? 'ආරම්භ කරන්න' : 'Get Started'}</AppLink>
       </div>
       {soundButton('hidden xl:inline-flex')}
       <div className="hidden shrink-0 items-center gap-1 rounded-xl border border-sky-300/25 bg-[#061a33] p-1 text-xs font-bold shadow-inner xl:flex" role="group" aria-label="Language / භාෂාව"><button type="button" aria-pressed={!isSinhala} onClick={() => setLanguage('en')} className={`rounded-lg px-3 py-2 transition-all ${!isSinhala ? 'bg-gradient-to-r from-blue-600 to-sky-400 text-white shadow-md' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>EN</button><button type="button" aria-pressed={isSinhala} onClick={() => setLanguage('si')} className={`rounded-lg px-3 py-2 transition-all ${isSinhala ? 'bg-gradient-to-r from-blue-600 to-sky-400 text-white shadow-md' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>සිං</button></div>
       <AppLink to="/contact" className="hidden shrink-0 whitespace-nowrap rounded-full bg-amber-500 px-5 py-2.5 text-xs font-bold text-[#041225] shadow-md transition hover:-translate-y-0.5 hover:bg-[#7dd3fc] xl:inline-flex">{isSinhala ? 'ආරම්භ කරන්න' : 'Get Started'} <span className="ml-2">↗</span></AppLink>
-      <button type="button" className="grid size-11 shrink-0 place-items-center rounded-xl border border-white/20 bg-white/[0.06] text-white transition hover:bg-white/15 xl:hidden" aria-expanded={open} aria-controls="main-menu" aria-label={open ? 'Close navigation menu' : 'Open navigation menu'} onClick={() => setOpen(!open)}><span className="text-xl" aria-hidden="true">{open ? '×' : '☰'}</span></button>
+      <div className="flex shrink-0 items-center gap-2 xl:hidden max-[400px]:gap-1">
+        <div className="flex items-center gap-1 rounded-xl border border-sky-300/25 bg-[#061a33] p-1 text-xs font-bold shadow-inner max-[400px]:gap-0 max-[400px]:p-0.5" role="group" aria-label="Language / භාෂාව"><button type="button" aria-pressed={!isSinhala} onClick={() => setLanguage('en')} className={`rounded-lg px-3 py-2 transition-all max-[400px]:px-2 ${!isSinhala ? 'bg-gradient-to-r from-blue-600 to-sky-400 text-white shadow-md' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>EN</button><button type="button" aria-pressed={isSinhala} onClick={() => setLanguage('si')} className={`rounded-lg px-3 py-2 transition-all max-[400px]:px-2 ${isSinhala ? 'bg-gradient-to-r from-blue-600 to-sky-400 text-white shadow-md' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>සිං</button></div>
+        <button type="button" className="grid size-11 shrink-0 place-items-center rounded-xl border border-white/20 bg-white/[0.06] text-white transition hover:bg-white/15 max-[400px]:size-10" aria-expanded={open} aria-controls="main-menu" aria-label={open ? 'Close navigation menu' : 'Open navigation menu'} onClick={() => setOpen(!open)}><span className="text-xl" aria-hidden="true">{open ? '×' : '☰'}</span></button>
+      </div>
     </nav>
   </header>
 }
@@ -420,8 +423,8 @@ function SectionEyebrow({ icon, children }) {
   return <p className={`${eyebrow} inline-flex items-center gap-2`}>{icon === 'math' ? <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-4"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 16.5A2.5 2.5 0 0 1 6.5 14H20M8 7h8M8 10h6"/></svg> : icon === 'chess' ? <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-4"><path d="M4 21h16M6 18h12l-1-3c2-2 4-5 3-8-1-3-4-4-7-3l-3 4-3 2 3 3-2 3z"/><path d="M10 7h.01"/></svg> : icon && chessTopicIcons[icon] ? <ChessTopicIcon type={icon} className="size-4" /> : icon ? <ContactIcon type={icon} className="size-4" /> : null}{children}</p>
 }
 
-function Intro({ eyebrow: label, title, copy, icon }) {
-  return <div className="max-w-2xl"><SectionEyebrow icon={icon}>{label}</SectionEyebrow><h2 className={`${h2} text-navy`}>{title}</h2><p className="mt-4 leading-relaxed text-slate-600">{copy}</p></div>
+function Intro({ eyebrow: label, title, copy, icon, titleClassName = h2 }) {
+  return <div className="max-w-2xl"><SectionEyebrow icon={icon}>{label}</SectionEyebrow><h2 className={`${titleClassName} text-navy`}>{title}</h2><p className="mt-4 leading-relaxed text-slate-600">{copy}</p></div>
 }
 
 function Mathematics({ language = 'en' }) {
@@ -523,8 +526,6 @@ function Enquiry() {
   const [formError, setFormError] = useState('')
   const [notice, setNotice] = useState('')
   const [whatsappUrl, setWhatsappUrl] = useState('')
-  const [preparing, setPreparing] = useState(false)
-  const submitting = useRef(false)
   const set = key => event => {
     setForm(current => ({ ...current, [key]: event.target.value }))
     if (key === 'phone') setPhoneError('')
@@ -539,7 +540,6 @@ function Enquiry() {
 
   const send = event => {
     event.preventDefault()
-    if (submitting.current) return
     setNotice('')
     setFormError('')
     setPhoneError('')
@@ -567,15 +567,7 @@ function Enquiry() {
     ].filter(Boolean).join('\n')
     const url = `https://wa.me/94715437643?text=${encodeURIComponent(message)}`
     setWhatsappUrl(url)
-    submitting.current = true
-    setPreparing(true)
-    const opened = window.open(url, '_blank')
-    if (opened) opened.opener = null
-    window.setTimeout(() => {
-      submitting.current = false
-      setPreparing(false)
-      setNotice(opened ? 'Your enquiry is ready in WhatsApp. Review the message there and press Send to complete it.' : 'Your browser may have blocked the WhatsApp window. Use the button below to open your prepared message.')
-    }, 500)
+    setNotice('Your enquiry is ready. Open it in WhatsApp below, review the details, and press Send to complete it.')
   }
 
   return <section id="enquiry-form" className="scroll-mt-24 bg-[#f5f7fa] py-12 text-navy sm:py-16">
@@ -591,8 +583,8 @@ function Enquiry() {
           <label className="text-sm font-semibold text-navy sm:col-span-2">Message / Additional Information<textarea rows="4" value={form.message} onChange={set('message')} className={`${field} resize-y`} placeholder="Tell me what you would like help with." /></label>
         </div>
         {formError && <p className="mt-4 text-sm font-medium text-rose-700" role="alert">{formError}</p>}
-        {notice && <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-6 text-emerald-900" role="status"><p>{notice}</p>{whatsappUrl && <a className="mt-2 inline-flex min-h-10 items-center font-semibold underline underline-offset-4" href={whatsappUrl} target="_blank" rel="noreferrer">Open prepared WhatsApp message</a>}</div>}
-        <button type="submit" disabled={preparing} className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-navy px-5 py-3 font-semibold text-white transition hover:bg-[#1769ff] disabled:cursor-wait disabled:opacity-70">{preparing ? 'Preparing WhatsApp message…' : 'Prepare WhatsApp Enquiry'} <Arrow diagonal /></button>
+        {notice && <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-6 text-emerald-900" role="status"><p>{notice}</p>{whatsappUrl && <a className="mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 via-blue-500 to-sky-400 px-4 py-2.5 font-semibold text-white transition hover:from-blue-500 hover:to-sky-300" href={whatsappUrl}><ContactIcon type="whatsapp" className="size-4" />Open prepared WhatsApp message <Arrow diagonal /></a>}</div>}
+        <button type="submit" className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-navy px-5 py-3 font-semibold text-white transition hover:bg-[#1769ff]">Prepare WhatsApp Enquiry <Arrow diagonal /></button>
       </form>
     </div>
   </section>
@@ -721,16 +713,19 @@ function Contact({ language = 'en' }) {
 
 function Footer({ language = 'en' }) {
   const si = language === 'si'
-  return <footer className="site-chrome fixed inset-x-0 bottom-0 z-40 border-t border-sky-300/15 py-2.5 text-xs text-slate-300 shadow-[0_-12px_40px_#020b1880] backdrop-blur-xl"><div className={`${wrap} flex flex-col gap-2 text-white`}>
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-      <p className="footer-tagline text-xs font-semibold sm:text-sm">{si ? 'පැහැදිලිව ඉගෙන ගන්න. සීමාවෙන් ඔබ්බට සිතන්න.' : 'Learn with clarity. Think beyond.'}</p>
-      <div role="group" aria-label="Explore, Focus, Progress" className="mx-auto flex items-center gap-3 sm:gap-4">
+  return <footer className="site-chrome fixed inset-x-0 bottom-0 z-40 border-t border-sky-300/15 py-3 text-xs text-slate-300 shadow-[0_-12px_40px_#020b1880] sm:py-2.5"><div className={`${wrap} text-white`}>
+    <div className="flex flex-col items-center gap-2 sm:flex-row sm:flex-wrap sm:justify-between sm:gap-x-4 sm:gap-y-2">
+      <p className="footer-tagline text-center text-xs font-semibold sm:text-left sm:text-sm">{si ? 'පැහැදිලිව ඉගෙන ගන්න. සීමාවෙන් ඔබ්බට සිතන්න.' : 'Learn with clarity. Think beyond.'}</p>
+      <div role="group" aria-label="Explore, Focus, Progress" className="flex items-center gap-3 sm:mx-auto sm:gap-4">
         <span className="inline-flex items-center gap-2 text-[0.58rem] font-bold tracking-[0.14em] text-slate-200"><span aria-hidden="true" className="signal-bubble signal-red" />EXPLORE</span>
         <span className="inline-flex items-center gap-2 text-[0.58rem] font-bold tracking-[0.14em] text-slate-200"><span aria-hidden="true" className="signal-bubble signal-yellow" />FOCUS</span>
         <span className="inline-flex items-center gap-2 text-[0.58rem] font-bold tracking-[0.14em] text-slate-200"><span aria-hidden="true" className="signal-bubble signal-green" />PROGRESS</span>
       </div>
-      <p className="footer-motto hidden text-[0.65rem] text-slate-400 xl:block">{si ? 'සීමාවෙන් ඔබ්බට සිතන අයෙකු වීමේ මාවත.' : 'The road to becoming a thinker beyond the frame.'}</p>
-      <p className="ml-auto text-[0.65rem] sm:text-xs">© {new Date().getFullYear()} W.M.H.S. Wickramarathana</p>
+      <div role="group" aria-label={si ? 'දුරකථන අංක' : 'Call a mobile number'} className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+        {contactNumbers.map(({ international, display }) => <a key={international} href={`tel:${international}`} aria-label={si ? `${display} අමතන්න` : `Call ${display}`} className="inline-flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.05] px-2.5 text-xs font-semibold tabular-nums text-slate-100 transition hover:border-[#40E0D0]/40 hover:bg-white/[0.09] sm:px-2"><ContactIcon type="phone" className="size-4 shrink-0" />{display}</a>)}
+      </div>
+      <p className="footer-motto hidden text-[0.65rem] text-slate-400 2xl:block">{si ? 'සීමාවෙන් ඔබ්බට සිතන අයෙකු වීමේ මාවත.' : 'The road to becoming a thinker beyond the frame.'}</p>
+      <p className="text-center text-[0.65rem] sm:ml-auto sm:text-left sm:text-xs">© {new Date().getFullYear()} W.M.H.S. Wickramarathana</p>
     </div>
   </div></footer>
 }
@@ -1061,16 +1056,30 @@ function PrincipleCards({ items, chess = false }) {
   return <div className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{items.map(([icon, title, copy], index) => <article key={title} className="rounded-xl border border-slate-200 bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-md"><div className="flex items-center justify-between"><span className="grid size-10 place-items-center rounded-lg bg-[#40E0D0]/15 text-navy">{chess ? <ChessTopicIcon type={icon} /> : <MathAbilityIcon type={icon} />}</span><span className="text-xs font-bold tracking-[0.14em] text-[#1769ff]">0{index + 1}</span></div><h3 className="mt-4 font-semibold text-navy">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{copy}</p></article>)}</div>
 }
 
+function InstructorPortrait({ language }) {
+  const si = language === 'si'
+  return <figure className="relative mx-auto w-full max-w-md">
+    <div aria-hidden="true" className="absolute -inset-3 rounded-[2rem] border border-[#40E0D0]/25" />
+    <div className="relative overflow-hidden rounded-[1.65rem] border border-white/10 bg-[#102a49] shadow-2xl">
+      <img src={instructorPhotoUrl} alt={si ? 'ගණිත සහ චෙස් උපදේශක W.M.H.S. Wickramarathana' : 'Mathematics and Chess instructor W.M.H.S. Wickramarathana'} className="aspect-[4/5] w-full object-cover object-[center_25%]" />
+      <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#061a33] via-[#061a33]/85 to-transparent px-5 pb-5 pt-20 sm:px-7">
+        <p className="text-sm font-bold tracking-[0.14em] text-[#b7fbf4]">{si ? 'ගණිතය සහ චෙස්' : 'MATHEMATICS & CHESS'}</p>
+        <p className="mt-1 text-sm text-slate-200">{si ? 'උපදේශක' : 'INSTRUCTOR'}</p>
+      </figcaption>
+    </div>
+  </figure>
+}
+
 function AboutPage({ language = 'en' }) {
   const si = language === 'si'
   if (si) return <>
-    <section className="bg-navy-dark py-14 text-white sm:py-20"><div className={wrap}><SectionEyebrow icon="mind">උපදේශකයා ගැන</SectionEyebrow><h1 className="mt-5 max-w-4xl font-serif text-[clamp(1.7rem,3.8vw,2.7rem)] leading-[1.02]">සෑම සිසුවෙකුටම <span className="text-[#40E0D0]">සාර්ථක වීමට හැකියාව ඇත.</span></h1><p className="mt-5 text-xl font-semibold">W.M.H.S. Wickramarathana</p><p className="mt-4 max-w-3xl text-lg leading-8 text-slate-300">සෑම සිසුවෙකුම සුවිශේෂී වන අතර, ඔවුන්ගේ හැකියාවන්, ඉගෙනීමේ වේගය සහ ශක්තීන් එකිනෙකාට වෙනස් බව මම විශ්වාස කරමි. මගේ ඉගැන්වීමේ ප්‍රවේශය විෂය නිර්දේශය සම්පූර්ණ කිරීමෙන් පමණක් සීමා නොවේ. එක් එක් සිසුවා තනි තනිව අවබෝධ කරගෙන, ඔවුන්ගේ දුර්වලතා හඳුනාගෙන, ශක්තීන් වර්ධනය කරමින් අඛණ්ඩ දියුණුව කරා මඟපෙන්වීමට මම අවධානය යොමු කරමි.</p><p className="mt-5 max-w-3xl border-l-2 border-[#40E0D0] pl-4 text-lg font-semibold leading-8 text-white">මගේ අරමුණ ගණිතය ඉගැන්වීම සහ චෙස් පුහුණු කිරීම පමණක් නොව, විශ්වාසයෙන් යුත් ස්වාධීන චින්තකයන් බිහිකරමින්, සෑම සිසුවෙකුටම තම ඉහළම හැකියාව කරා ළඟාවීමට උපකාර කිරීමයි.</p><a href="#teaching-approach" className="mt-7 inline-block rounded-lg bg-amber-500 px-5 py-3 font-bold text-navy-dark">ඉගැන්වීමේ ක්‍රමය බලන්න ↓</a></div></section>
-    <section className="bg-white py-14"><div className={wrap}><h2 className={h2}>අධ්‍යාපනික සහ වෘත්තීය ගමන</h2><div className="mt-7 grid gap-5 md:grid-cols-2"><article className="rounded-2xl border p-6"><h3 className="font-serif text-2xl text-navy">භෞතික විද්‍යාව පිළිබඳ විද්‍යාවේදී උපාධිය</h3><p className="mt-2 text-slate-600">රුහුණ විශ්වවිද්‍යාලය</p><p className="mt-4 leading-7 text-slate-600">භෞතික විද්‍යා අධ්‍යයනයෙන් ගණිතමය අවබෝධය, විද්‍යාත්මක තර්කනය සහ විශ්ලේෂණාත්මක සිතීම වර්ධනය වේ.</p></article><article className="rounded-2xl border p-6"><h3 className="font-serif text-2xl text-navy">වෘත්තීය හා තාක්ෂණික පසුබිම</h3><ul className="mt-4 space-y-3 text-slate-600"><li>ජාවා මෘදුකාංග සංවර්ධනය පිළිබඳ පුළුල් පුහුණුව</li><li>කාර්මික පද්ධති ඉංජිනේරුවෙකු ලෙස පළපුරුද්ද</li><li>මෘදුකාංග ඉංජිනේරු පුහුණු අත්දැකීම්</li></ul></article></div></div></section>
+    <section className="bg-navy-dark py-14 text-white sm:py-20"><div className={`${wrap} grid items-center gap-10 lg:grid-cols-[1.05fr_.95fr] lg:gap-16`}><div><SectionEyebrow icon="mind">උපදේශකයා ගැන</SectionEyebrow><h1 className="mt-5 max-w-4xl font-serif text-[clamp(1.7rem,3.8vw,2.7rem)] leading-[1.02]">සෑම සිසුවෙකුටම <span className="text-[#40E0D0]">සාර්ථක වීමට හැකියාව ඇත.</span></h1><p className="mt-5 text-xl font-semibold">W.M.H.S. Wickramarathana</p><p className="mt-4 max-w-3xl text-lg leading-8 text-slate-300">සෑම සිසුවෙකුම සුවිශේෂී වන අතර, ඔවුන්ගේ හැකියාවන්, ඉගෙනීමේ වේගය සහ ශක්තීන් එකිනෙකාට වෙනස් බව මම විශ්වාස කරමි. මගේ ඉගැන්වීමේ ප්‍රවේශය විෂය නිර්දේශය සම්පූර්ණ කිරීමෙන් පමණක් සීමා නොවේ. එක් එක් සිසුවා තනි තනිව අවබෝධ කරගෙන, ඔවුන්ගේ දුර්වලතා හඳුනාගෙන, ශක්තීන් වර්ධනය කරමින් අඛණ්ඩ දියුණුව කරා මඟපෙන්වීමට මම අවධානය යොමු කරමි.</p><p className="mt-5 max-w-3xl border-l-2 border-[#40E0D0] pl-4 text-lg font-semibold leading-8 text-white">මගේ අරමුණ ගණිතය ඉගැන්වීම සහ චෙස් පුහුණු කිරීම පමණක් නොව, විශ්වාසයෙන් යුත් ස්වාධීන චින්තකයන් බිහිකරමින්, සෑම සිසුවෙකුටම තම ඉහළම හැකියාව කරා ළඟාවීමට උපකාර කිරීමයි.</p><a href="#teaching-approach" className="mt-7 inline-block rounded-lg bg-amber-500 px-5 py-3 font-bold text-navy-dark">ඉගැන්වීමේ ක්‍රමය බලන්න ↓</a></div><InstructorPortrait language={language} /></div></section>
+    <section className="bg-white py-14"><div className={wrap}><h2 className={h2}>අධ්‍යාපනික සහ වෘත්තීය ගමන</h2><div className="mt-7 grid gap-5 md:grid-cols-2"><article className="rounded-2xl border p-6"><h3 className="font-serif text-2xl text-navy">භෞතික විද්‍යාව පිළිබඳ විද්‍යාවේදී උපාධිය</h3><p className="mt-2 text-slate-600">රුහුණ විශ්වවිද්‍යාලය</p><p className="mt-4 leading-7 text-slate-600">භෞතික විද්‍යාව පිළිබඳ විද්‍යාවේදී උපාධිය සම්පූර්ණ කිරීමෙන් මගේ ගණිතමය අවබෝධය, විද්‍යාත්මක තර්කනය, විශ්ලේෂණාත්මක සහ සංකල්පීය චින්තනය ශක්තිමත් වූ අතර, න්‍යායාත්මක සහ ප්‍රායෝගික විද්‍යාව පිළිබඳ අගය කිරීම ද වර්ධනය විය.</p></article><article className="rounded-2xl border p-6"><h3 className="font-serif text-2xl text-navy">වෘත්තීය හා තාක්ෂණික පසුබිම</h3><ul className="mt-4 space-y-3 text-slate-600"><li>ජාවා මෘදුකාංග සංවර්ධනය පිළිබඳ පුළුල් පුහුණුව</li><li>කාර්මික පද්ධති ඉංජිනේරුවෙකු ලෙස පළපුරුද්ද</li><li>මෘදුකාංග ඉංජිනේරු පුහුණු අත්දැකීම්</li></ul></article></div></div></section>
     <section id="teaching-approach" className="bg-[#f5f7fa] py-14"><div className={wrap}><h2 className={h2}>සංකල්පය තේරුම් ගන්න. තර්කය හඳුනාගන්න. ස්වාධීනව විසඳන්න.</h2><p className="mt-4 max-w-3xl leading-7 text-slate-600">සූත්‍ර සහ ක්‍රම කටපාඩම් කිරීම වෙනුවට, ගණිත සංකල්ප පිළිබඳ සැබෑ අවබෝධයක් ගොඩනැගීම මගේ ඉගැන්වීමේ අරමුණයි. සිසුන්ට හේතුව විමසීමට, විවිධ අදහස් ගවේෂණය කිරීමට සහ තමන්ගේම විසඳුම් සොයාගැනීමට මඟපෙන්වමි.</p><div className="mt-7 grid gap-4 sm:grid-cols-2">{[['සංකල්ප අවබෝධය','සූත්‍ර භාවිතයට පෙර ගණිත මූලධර්ම තේරුම් ගන්න.'],['තර්කානුකූල සිතීම','සම්බන්ධතා, රටා සහ තාර්කික සබඳතා හඳුනාගන්න.'],['ස්වාධීන ගැටලු විසඳීම','විවිධ විසඳුම් ක්‍රම සලකා ස්වාධීනව සිතන්න.'],['ප්‍රායෝගික අවබෝධය','ගණිතය සැබෑ ජීවිතයේ යෙදුම් සමඟ සම්බන්ධ කරන්න.']].map(([title,copy])=><article key={title} className="rounded-xl border bg-white p-5"><h3 className="font-semibold text-navy">{title}</h3><p className="mt-2 text-slate-600">{copy}</p></article>)}</div></div></section>
     <section className="bg-navy py-14 text-white"><div className={wrap}><h2 className={h2}>ගණිතය සහ චෙස්. එකම අරමුණක්.</h2><p className="mt-4 max-w-3xl leading-7 text-slate-300">විෂයයන් දෙකම තාර්කික තර්කනය, ඉවසීම, විශ්ලේෂණය සහ ස්වාධීන ගැටලු විසඳීම වර්ධනය කරයි. විභාගවලින් ඔබ්බට සිතන, විශ්වාසයෙන් යුත් සිසුන් බිහිකිරීම අපගේ අරමුණයි.</p><AppLink to="/contact" className="mt-6 inline-block rounded-lg bg-amber-500 px-5 py-3 font-bold text-navy-dark">සම්බන්ධ වන්න <Arrow /></AppLink></div></section>
   </>
   const experience = [
-    ['Comprehensive Master’s Training in Java Development', 'Training in structured programming, software development, logical reasoning and systematic problem-solving.'],
+    ['Comprehensive Master’s in Java Development', 'Training in structured programming, software development, logical reasoning and systematic problem-solving.'],
     ['Former Industrial Systems Engineer', 'Professional experience in industrial systems and process-oriented thinking, with an understanding of practical systems, efficiency and analytical decisions.'],
     ['Former Software Engineer Intern', 'Exposure to software engineering practices, programming concepts and modern technology.'],
   ]
@@ -1086,27 +1095,14 @@ function AboutPage({ language = 'en' }) {
       <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-[26rem] rounded-full border border-[#40E0D0]/10" />
       <div className={`${wrap} relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.05fr_.95fr] lg:gap-16 lg:py-20`}>
         <div><SectionEyebrow icon="mind">ABOUT THE INSTRUCTOR</SectionEyebrow><h1 className="mt-5 max-w-3xl font-serif text-[clamp(1.7rem,3.8vw,2.7rem)] leading-[1.02]">Every Student Has the <span className="text-[#40E0D0]">Potential to Succeed.</span></h1><p className="mt-5 text-lg font-semibold text-white">W.M.H.S. Wickramarathana</p><p className="mt-3 max-w-2xl leading-7 text-slate-300">I believe that every student is unique, with different abilities, learning speeds and strengths. My teaching approach goes beyond completing the syllabus. I focus on understanding each student individually, identifying their weaknesses, developing their strengths and guiding them towards continuous improvement.</p><p className="mt-5 max-w-2xl border-l-2 border-[#40E0D0] pl-4 text-lg font-semibold leading-7 text-white">My goal is not simply to teach Mathematics and train students in Chess, but to develop confident, independent thinkers and help every student achieve their highest potential.</p><div className="mt-7 flex flex-wrap gap-3"><a href="#teaching-approach" className="inline-flex min-h-12 items-center justify-center rounded-lg bg-amber-500 px-5 py-3 text-sm font-bold text-navy-dark transition hover:-translate-y-0.5">Explore My Teaching Approach <Arrow /></a><AppLink to="/contact" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/20 px-5 py-3 text-sm font-semibold text-white transition hover:border-[#40E0D0]/60 hover:bg-white/5">Get in Touch <Arrow diagonal /></AppLink></div></div>
-        <div className="relative mx-auto w-full max-w-lg">
-          <div className="absolute -inset-3 rounded-[2rem] border border-[#40E0D0]/20" />
-          <div className="relative overflow-hidden rounded-[1.65rem] border border-white/10 bg-[#102a49] p-5 shadow-2xl sm:p-7">
-            <div className="flex items-center justify-between"><span className="text-[0.65rem] font-bold tracking-[0.2em] text-[#b7fbf4]">THINK BEYOND</span><span className="size-2 rounded-full bg-[#40E0D0] shadow-[0_0_16px_#40E0D0]" /></div>
-            <div className="relative mt-5 grid min-h-[18rem] place-items-center overflow-hidden rounded-2xl border border-white/10 bg-[radial-gradient(circle_at_50%_42%,#245078_0%,#102a49_58%,#0a1a2e_100%)] sm:min-h-[21rem]">
-              <div aria-hidden="true" className="absolute inset-0 opacity-30" style={{ backgroundImage: 'linear-gradient(#9bd8df22 1px, transparent 1px), linear-gradient(90deg, #9bd8df22 1px, transparent 1px)', backgroundSize: '34px 34px' }} />
-              <div aria-hidden="true" className="absolute inset-x-8 top-1/2 h-px bg-gradient-to-r from-transparent via-[#40E0D0]/60 to-transparent" />
-              <div aria-hidden="true" className="absolute inset-y-8 left-1/2 w-px bg-gradient-to-b from-transparent via-[#40E0D0]/40 to-transparent" />
-              <div className="relative flex items-center gap-4 sm:gap-6"><div className="grid size-28 place-items-center rounded-2xl border border-[#40E0D0]/25 bg-[#40E0D0]/[0.08] text-6xl text-[#b7fbf4] shadow-[0_0_45px_#40E0D015] sm:size-36 sm:text-7xl" aria-label="Chess knight symbol">♞</div><div className="space-y-3 text-right"><p className="font-serif text-4xl text-white sm:text-5xl">∑</p><p className="text-sm tracking-[0.18em] text-[#40E0D0]">x² + y²</p><p className="text-xs text-slate-400">THINK · ANALYSE · GROW</p></div></div>
-              <div className="absolute bottom-4 left-4 flex gap-1.5" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <span key={i} className={`size-3 ${i % 2 ? 'bg-[#40E0D0]/25' : 'bg-white/10'}`} />)}</div>
-            </div>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300"><span>SCIENCE <span className="mx-1 text-[#40E0D0]">·</span> SYSTEMS <span className="mx-1 text-[#40E0D0]">·</span> STRATEGY</span><span>MATHEMATICS & CHESS</span></div>
-          </div>
-        </div>
+        <InstructorPortrait language={language} />
       </div>
     </section>
 
     <section className="bg-white py-12 sm:py-16 lg:py-20">
-      <div className={wrap}><Intro eyebrow="ACADEMIC & PROFESSIONAL JOURNEY" icon="analysis" title="An analytical foundation. A practical perspective." copy="Academic study and professional experience across science, industrial systems and software inform a structured, practical approach to learning." />
+      <div className={wrap}><Intro eyebrow="ACADEMIC & PROFESSIONAL JOURNEY" icon="analysis" title="An analytical foundation. A practical perspective." titleClassName="mt-4 font-serif text-3xl leading-tight sm:text-4xl" copy="Academic study and professional experience across science, industrial systems and software inform a structured, practical approach to learning." />
         <div className="mt-9 grid gap-5 lg:grid-cols-[.8fr_1.2fr]">
-          <article className="rounded-2xl border border-[#40E0D0]/30 bg-[#f4fbfa] p-6 sm:p-8"><SectionEyebrow icon="math">ACADEMIC BACKGROUND</SectionEyebrow><h3 className="mt-5 font-serif text-2xl text-navy">B.Sc. in Physical Science</h3><p className="mt-2 font-medium text-slate-600">University of Ruhuna</p><p className="mt-5 leading-7 text-slate-600">Studying Physical Science develops mathematical understanding, scientific reasoning, analytical thinking and conceptual understanding, while building an appreciation of both theoretical and practical science.</p><div className="mt-6 flex flex-wrap gap-2">{['Mathematical understanding', 'Scientific reasoning', 'Analytical thinking', 'Conceptual learning'].map(tag => <span key={tag} className="rounded-full border border-[#40E0D0]/35 bg-white px-3 py-1.5 text-xs font-semibold text-navy">{tag}</span>)}</div></article>
+          <article className="rounded-2xl border border-[#40E0D0]/30 bg-[#f4fbfa] p-6 sm:p-8"><SectionEyebrow icon="math">ACADEMIC BACKGROUND</SectionEyebrow><h3 className="mt-5 font-serif text-2xl text-navy">B.Sc. in Physical Science</h3><p className="mt-2 font-medium text-slate-600">University of Ruhuna</p><p className="mt-5 leading-7 text-slate-600">Completing my B.Sc. in Physical Science strengthened my mathematical understanding, scientific reasoning, analytical thinking and conceptual understanding, while deepening my appreciation of both theoretical and practical science.</p><div className="mt-6 flex flex-wrap gap-2">{['Mathematical understanding', 'Scientific reasoning', 'Analytical thinking', 'Conceptual learning'].map(tag => <span key={tag} className="rounded-full border border-[#40E0D0]/35 bg-white px-3 py-1.5 text-xs font-semibold text-navy">{tag}</span>)}</div></article>
           <div className="rounded-2xl border border-slate-200 p-6 sm:p-8"><SectionEyebrow icon="analysis">PROFESSIONAL & TECHNICAL BACKGROUND</SectionEyebrow><div className="mt-4 divide-y divide-slate-200">{experience.map(([title, copy]) => <article key={title} className="grid gap-2 py-4 first:pt-2 sm:grid-cols-[.75fr_1.25fr] sm:gap-6"><h3 className="font-semibold leading-6 text-navy">{title}</h3><p className="text-sm leading-6 text-slate-600">{copy}</p></article>)}</div></div>
         </div>
       </div>
@@ -1305,6 +1301,6 @@ function App() {
   else if (path === '/about') page = <AboutPage language={language} />
   else if (path === '/contact') page = <Contact language={language} />
   else page = <NotFound />
-  return <><Navbar path={path} language={language} setLanguage={setLanguage} /><div aria-hidden="true" className="h-[4.5rem]" /><CredentialsBanner language={language} /><main key={path}>{page}</main><div aria-hidden="true" className="h-24" /><Footer language={language} /></>
+  return <><Navbar path={path} language={language} setLanguage={setLanguage} /><div aria-hidden="true" className="h-[4.5rem]" /><CredentialsBanner language={language} /><main key={path}>{page}</main><div aria-hidden="true" className="h-36 sm:h-24" /><Footer language={language} /></>
 }
 export default App
