@@ -8,7 +8,7 @@ import soundtrackUrl from './assets/Interstellar Main Theme Extra Extended Sound
 function LoadingScreen() {
   return <main className="loading-screen" role="status" aria-label="Loading Mathematics and Chess">
     <section className="loading-panel">
-      <img className="loading-logo" src="/think-beyond-logo.png" alt="Think Beyond Mathematics and Chess" />
+      <img className="loading-logo" src="/brand-mark.svg" alt="Think Beyond Mathematics and Chess" />
       <p className="loading-eyebrow">MATHEMATICS <span aria-hidden="true">/</span> CHESS</p>
       <div className="loading-brand">
         <section className="loading-discipline loading-math">

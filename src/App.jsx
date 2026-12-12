@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-const logoUrl = '/think-beyond-logo.png'
+const logoUrl = '/brand-mark.svg'
 
 const courses = [
   { id: 'grade-1-9', number: '01', icon: '∑', title: 'Grade 1–9 Mathematics', description: 'Build a confident foundation in mathematics, one clear idea at a time.', points: ['Grade-appropriate lessons', 'Calculation and concept practice', 'Exercises, revision and individual attention'], tag: 'Strong foundations' },
@@ -214,9 +214,19 @@ function AppLink({ to, children, className = '', onClick, ...props }) {
   }} {...props}>{children}</a>
 }
 
+function BrandLockup({ vertical = false, inverse = false }) {
+  return <span className={`flex items-center ${vertical ? 'flex-col text-center' : 'gap-2.5'}`}>
+    <img src={logoUrl} alt="" aria-hidden="true" className={vertical ? 'h-20 w-20' : 'h-10 w-10'} />
+    <span className={vertical ? 'mt-4' : ''}>
+      <span className={`block font-semibold leading-tight tracking-tight ${inverse ? 'text-white' : 'text-navy'} ${vertical ? 'text-2xl' : 'text-base'}`}>Think Beyond</span>
+      <span className={`mt-0.5 block text-[0.58rem] font-semibold tracking-[0.15em] ${inverse ? 'text-cyan-200' : 'text-teal-700'}`}>MATHEMATICS &amp; CHESS</span>
+    </span>
+  </span>
+}
+
 function Brand() {
   return <AppLink to="/" aria-label="Think Beyond Mathematics and Chess home" className="flex shrink-0 items-center">
-    <img src={logoUrl} alt="Think Beyond Mathematics & Chess" className="h-12 w-[72px] rounded object-contain" />
+    <BrandLockup inverse />
   </AppLink>
 }
 const navIconPaths = {
@@ -234,7 +244,8 @@ function NavIcon({ to }) {
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="size-4 shrink-0 opacity-80 xl:hidden">{(navIconPaths[to] || []).map((path, index) => <path key={index} d={path} />)}</svg>
 }
 
-function Navbar({ path }) {
+function Navbar({ path, language, setLanguage }) {
+  const isSinhala = language === 'si'
   const [open, setOpen] = useState(false)
   const [mathOpen, setMathOpen] = useState(false)
   const [muted, setMuted] = useState(() => window.siteSoundtrack?.muted ?? false)
@@ -247,13 +258,13 @@ function Navbar({ path }) {
   }
   const soundButton = (className = '') => <button type="button" onClick={toggleSound} aria-pressed={muted} aria-label={muted ? 'Unmute background music' : 'Mute background music'} title={muted ? 'Unmute music' : 'Mute music'} className={`grid size-10 shrink-0 place-items-center rounded-full border border-white/20 text-white transition hover:bg-white/10 ${className}`}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-5"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d={muted ? 'm16 9 5 6m0-6-5 6' : 'M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13'} /></svg></button>
   const mathActive = path.startsWith('/mathematics')
-  return <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#041225] text-white shadow-[0_8px_24px_#020b1880]">
+  return <header className="site-chrome fixed inset-x-0 top-0 z-50 border-b border-sky-300/15 text-white shadow-[0_8px_24px_#020b1880]">
     <nav aria-label="Main navigation" className={`${wrap} relative flex min-h-[4.5rem] items-center justify-between gap-4 py-3`}>
       <Brand />
       <div id="main-menu" className={`${open ? 'flex' : 'hidden'} absolute right-4 top-[calc(100%+0.75rem)] z-40 w-[min(24rem,calc(100vw-2rem))] flex-col gap-1 rounded-2xl border border-white/15 bg-[#041225]/95 p-3 text-sm font-medium text-white shadow-2xl backdrop-blur-2xl xl:static xl:flex xl:w-auto xl:flex-row xl:items-center xl:gap-1 xl:rounded-none xl:border-0 xl:bg-transparent xl:p-0 xl:text-xs xl:shadow-none xl:backdrop-blur-none 2xl:text-sm`}>
-        <div className="mb-1 flex items-center justify-between px-3 py-2 xl:hidden"><span className="font-semibold tracking-wide">Explore</span><button type="button" aria-label="Close navigation menu" onClick={() => setOpen(false)} className="grid size-9 place-items-center rounded-full text-xl text-white/80 hover:bg-white/10">×</button></div>
+        <div className="mb-1 flex items-center justify-between px-3 py-2 xl:hidden"><span className="font-semibold tracking-wide">{isSinhala ? 'ගවේෂණය කරන්න' : 'Explore'}</span><button type="button" aria-label="Close navigation menu" onClick={() => setOpen(false)} className="grid size-9 place-items-center rounded-full text-xl text-white/80 hover:bg-white/10">×</button></div>
         <div className="flex flex-col gap-1 rounded-xl bg-white/[0.06] p-1 xl:flex-row xl:items-center xl:gap-0 xl:bg-transparent xl:p-0">
-          {navLinks.map(([label, to]) => to === '/mathematics' ? <div key={to} className="group relative">
+          {navLinks.map(([englishLabel, to]) => { const label = isSinhala ? ({ Home: 'මුල් පිටුව', Mathematics: 'ගණිතය', 'Chess Coaching': 'චෙස් පුහුණුව', About: 'මා ගැන', Contact: 'මා අමතන්න' }[englishLabel] || englishLabel) : ({ About: 'About Me', Contact: 'Contact Me' }[englishLabel] || englishLabel); return to === '/mathematics' ? <div key={to} className="group relative">
             <div className="flex items-center">
               <AppLink to={to} aria-current={mathActive ? 'page' : undefined} className={`flex-1 whitespace-nowrap rounded-lg px-3 py-3 text-left transition-colors hover:bg-white/10 hover:text-[#7dd3fc] xl:px-2 xl:py-2.5 2xl:px-3 ${mathActive ? 'bg-white/10 font-semibold text-[#7dd3fc] xl:bg-transparent xl:text-[#7dd3fc]' : 'text-white/85'}`} onClick={() => setOpen(false)}><span className="inline-flex items-center gap-2"><NavIcon to={to} />{label}</span></AppLink>
               <button type="button" className="grid size-10 place-items-center rounded-lg text-white/75 hover:bg-white/10 xl:hidden" aria-label="Show mathematics courses" aria-expanded={mathOpen} onClick={() => setMathOpen(!mathOpen)}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-4"><path d="m6 9 6 6 6-6" /></svg></button>
@@ -262,13 +273,15 @@ function Navbar({ path }) {
             <div className={`${mathOpen ? 'flex' : 'hidden'} flex-col gap-1 border-l border-white/15 py-1 pl-3 group-hover:flex group-focus-within:flex xl:absolute xl:left-0 xl:top-full xl:w-64 xl:rounded-xl xl:border xl:border-white/15 xl:bg-[#041225]/95 xl:p-2 xl:shadow-2xl xl:backdrop-blur-xl`}>
               {mathLinks.map(([courseLabel, coursePath]) => <AppLink key={coursePath} to={coursePath} aria-current={path === coursePath ? 'page' : undefined} onClick={() => { setOpen(false); setMathOpen(false) }} className={`whitespace-nowrap rounded-lg px-4 py-3 text-left transition-colors hover:bg-white/10 hover:text-[#7dd3fc] xl:text-sm ${path === coursePath ? 'bg-white/10 font-semibold text-[#7dd3fc]' : 'text-white/85'}`}>{courseLabel}</AppLink>)}
             </div>
-          </div> : <AppLink key={to} to={to} aria-current={path === to ? 'page' : undefined} className={`whitespace-nowrap rounded-lg px-3 py-3 text-left transition-colors hover:bg-white/10 hover:text-[#7dd3fc] xl:px-2 xl:py-2.5 2xl:px-3 ${path === to ? 'bg-white/10 font-semibold text-[#7dd3fc] xl:bg-transparent xl:text-[#7dd3fc]' : 'text-white/85'}`} onClick={() => setOpen(false)}><span className="inline-flex items-center gap-2"><NavIcon to={to} />{label}</span></AppLink>)}
+          </div> : <AppLink key={to} to={to} aria-current={path === to ? 'page' : undefined} className={`whitespace-nowrap rounded-lg px-3 py-3 text-left transition-all hover:bg-white/10 hover:text-[#7dd3fc] xl:px-2 xl:py-2.5 2xl:px-3 ${to === '/contact' ? 'border border-sky-300/30 bg-blue-500/10 font-semibold text-white hover:border-sky-300/60 hover:bg-gradient-to-r hover:from-blue-600 hover:to-sky-400 hover:text-white hover:shadow-md' : ''} ${path === to ? 'bg-white/10 font-semibold text-[#7dd3fc] xl:bg-transparent xl:text-[#7dd3fc]' : 'text-white/85'}`} onClick={() => setOpen(false)}><span className="inline-flex items-center gap-2"><NavIcon to={to} />{label}</span></AppLink> })}
         </div>
         {soundButton('mx-auto my-2 xl:hidden')}
-        <AppLink to="/contact" className="mt-1 rounded-full bg-amber-500 px-4 py-3 text-center text-xs font-bold text-[#041225] shadow-md transition hover:-translate-y-0.5 hover:bg-[#7dd3fc] xl:hidden" onClick={() => setOpen(false)}>Get Started</AppLink>
+        <div className="mx-auto flex items-center gap-1 rounded-xl border border-sky-300/25 bg-[#061a33] p-1 text-xs font-bold shadow-inner xl:hidden" role="group" aria-label="Language / භාෂාව"><button type="button" aria-pressed={!isSinhala} onClick={() => setLanguage('en')} className={`rounded-lg px-3 py-2 transition-all ${!isSinhala ? 'bg-gradient-to-r from-blue-600 to-sky-400 text-white shadow-md' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>EN</button><button type="button" aria-pressed={isSinhala} onClick={() => setLanguage('si')} className={`rounded-lg px-3 py-2 transition-all ${isSinhala ? 'bg-gradient-to-r from-blue-600 to-sky-400 text-white shadow-md' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>සිං</button></div>
+        <AppLink to="/contact" className="mt-1 rounded-full bg-amber-500 px-4 py-3 text-center text-xs font-bold text-[#041225] shadow-md transition hover:-translate-y-0.5 hover:bg-[#7dd3fc] xl:hidden" onClick={() => setOpen(false)}>{isSinhala ? 'ආරම්භ කරන්න' : 'Get Started'}</AppLink>
       </div>
       {soundButton('hidden xl:grid')}
-      <AppLink to="/contact" className="hidden shrink-0 whitespace-nowrap rounded-full bg-amber-500 px-5 py-2.5 text-xs font-bold text-[#041225] shadow-md transition hover:-translate-y-0.5 hover:bg-[#7dd3fc] xl:inline-flex">Get Started <span className="ml-2">↗</span></AppLink>
+      <div className="hidden shrink-0 items-center gap-1 rounded-xl border border-sky-300/25 bg-[#061a33] p-1 text-xs font-bold shadow-inner xl:flex" role="group" aria-label="Language / භාෂාව"><button type="button" aria-pressed={!isSinhala} onClick={() => setLanguage('en')} className={`rounded-lg px-3 py-2 transition-all ${!isSinhala ? 'bg-gradient-to-r from-blue-600 to-sky-400 text-white shadow-md' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>EN</button><button type="button" aria-pressed={isSinhala} onClick={() => setLanguage('si')} className={`rounded-lg px-3 py-2 transition-all ${isSinhala ? 'bg-gradient-to-r from-blue-600 to-sky-400 text-white shadow-md' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>සිං</button></div>
+      <AppLink to="/contact" className="hidden shrink-0 whitespace-nowrap rounded-full bg-amber-500 px-5 py-2.5 text-xs font-bold text-[#041225] shadow-md transition hover:-translate-y-0.5 hover:bg-[#7dd3fc] xl:inline-flex">{isSinhala ? 'ආරම්භ කරන්න' : 'Get Started'} <span className="ml-2">↗</span></AppLink>
       <button type="button" className="grid size-11 shrink-0 place-items-center rounded-xl border border-white/20 bg-white/[0.06] text-white transition hover:bg-white/15 xl:hidden" aria-expanded={open} aria-controls="main-menu" aria-label={open ? 'Close navigation menu' : 'Open navigation menu'} onClick={() => setOpen(!open)}><span className="text-xl" aria-hidden="true">{open ? '×' : '☰'}</span></button>
     </nav>
   </header>
@@ -324,7 +337,8 @@ function TopicExperience({ topic, frame }) {
     <div className="min-w-0" aria-live="polite"><p className="text-[0.6rem] font-bold tracking-[0.18em] text-[#7dd3fc]">{stages[frame]}</p><h3 className="mt-2 font-serif text-lg text-white sm:text-xl">{lesson[0]}</h3><p className="mt-2 text-xs leading-relaxed text-slate-300">{lesson[1]}</p><div className="mt-3 flex gap-1.5" aria-label={`Lesson ${frame + 1} of ${topic.slides.length}`}>{topic.slides.map((_, index) => <span key={index} className={`h-1.5 w-5 rounded-full transition-colors ${index === frame ? 'bg-blue-400' : 'bg-white/20'}`} />)}</div><p className="mt-3 text-[0.65rem] font-medium text-[#7dd3fc]">{topic.kind === 'velocity' ? ['Mark the starting position', 'Compare position and time', 'Notice the changing rate', 'Read the slope', 'Predict the next position'][frame] : topic.kind === 'pulleys' ? ['Trace the rope path', 'Identify the fixed pulley', 'Follow the supporting strands', 'Compare force and load', 'Check the direction of motion'][frame] : ['Observe the model', 'Identify the key idea', 'Connect related ideas', 'Explain the pattern', 'Try a new example'][frame]}</p></div>
     <div className="min-w-0 rounded-lg border border-white/10 bg-[#041225]/80 p-2"><div className="grid min-h-24 place-items-center"><TopicDiagram kind={topic.kind} frame={frame} /></div><p className="text-center text-[0.58rem] font-semibold text-slate-400">TRY · REVIEW · REFLECT</p></div>
   </div>
-}function Hero() {
+}function Hero({ language = 'en' }) {
+  const si = language === 'si'
   const [showMath, setShowMath] = useState(false)
   const [activeTopic, setActiveTopic] = useState(mathematicsTopics[0])
   const [activeSlide, setActiveSlide] = useState(0)
@@ -337,32 +351,32 @@ function TopicExperience({ topic, frame }) {
     <div aria-hidden="true" className="pointer-events-none absolute -right-32 top-1/4 size-96 rounded-full border border-white/10" />
     <div className={`${wrap} grid items-start gap-12 pt-12 pb-16 sm:pt-14 sm:pb-20 lg:grid-cols-[1.1fr_.9fr] lg:gap-20 lg:pt-14 lg:pb-20`}>
       <div>
-        <div className="mb-4 inline-flex max-w-full items-center gap-2.5 rounded-lg border border-[#40E0D0]/35 bg-[#40E0D0]/10 px-4 py-3 text-sm font-semibold text-[#b7fbf4] shadow-[0_0_24px_#40e0d018]">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-5 shrink-0"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/></svg>
-          <span>Lessons at your home</span><span className="rounded-full bg-[#40E0D0]/15 px-2.5 py-1 text-white ring-1 ring-inset ring-[#40E0D0]/25">Individual</span><span>or</span><span className="rounded-full bg-[#40E0D0]/15 px-2.5 py-1 text-white ring-1 ring-inset ring-[#40E0D0]/25">Group classes</span>
+        <div className="lesson-banner relative mb-4 inline-flex max-w-full items-center gap-2.5 overflow-hidden rounded-lg border border-sky-300/60 px-4 py-3 text-sm font-semibold text-white shadow-[0_0_24px_#3b82f630]">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="relative z-10 size-5 shrink-0"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/></svg>
+          <span className="relative z-10 drop-shadow-[0_1px_2px_#422006]">{si ? 'ඔබේ නිවසේදී පාඩම්' : 'Lessons at your home'}</span><span className="relative z-10 rounded-xl bg-[#061a33]/35 px-2.5 py-1 text-white ring-1 ring-inset ring-white/35">{si ? 'තනි පුද්ගල' : 'Individual'}</span><span className="relative z-10 drop-shadow-[0_1px_2px_#422006]">{si ? 'හෝ' : 'or'}</span><span className="relative z-10 rounded-xl bg-[#061a33]/35 px-2.5 py-1 text-white ring-1 ring-inset ring-white/35">{si ? 'කණ්ඩායම් පන්ති' : 'Group classes'}</span>
         </div>
-        <div className="hero-badge inline-flex max-w-full flex-wrap items-center gap-3 rounded-full border border-[#40E0D0]/35 bg-gradient-to-r from-[#40E0D0]/10 to-white/[0.04] px-4 py-2.5 shadow-[0_0_22px_#40e0d014,inset_0_1px_0_#ffffff12] backdrop-blur-sm sm:gap-4 sm:px-5" role="img" aria-label="Mathematics teaching and chess coaching">
-          <p className="m-0 text-[0.58rem] font-bold tracking-[0.12em] text-[#b7fbf4] sm:text-xs sm:tracking-[0.18em]">MATHEMATICS TEACHING & CHESS COACHING</p>
+        <div className="hero-badge inline-flex max-w-full flex-wrap items-center gap-3 rounded-md border border-[#40E0D0]/35 bg-gradient-to-r from-[#40E0D0]/10 to-white/[0.04] px-4 py-2.5 shadow-[0_0_22px_#40e0d014,inset_0_1px_0_#ffffff12] backdrop-blur-sm sm:gap-4 sm:px-5" role="img" aria-label="Mathematics teaching and chess coaching">
+          <p className="m-0 text-[0.58rem] font-bold tracking-[0.12em] text-[#b7fbf4] sm:text-xs sm:tracking-[0.18em]">{si ? 'ගණිත ඉගැන්වීම සහ චෙස් පුහුණුව' : 'MATHEMATICS TEACHING & CHESS COACHING'}</p>
           <div className="hero-badge-lights flex items-center gap-2" aria-hidden="true">
             <span className="signal-bubble signal-red" />
             <span className="signal-bubble signal-yellow" />
             <span className="signal-bubble signal-green" />
           </div>
         </div>
-        <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-2 text-base leading-relaxed text-slate-400 [text-shadow:0_0_5px_#40e0d044,0_0_14px_#40e0d066] sm:text-lg">Mathematics teaching <span className="rounded-full border border-[#40E0D0]/45 bg-[#40E0D0]/[0.12] px-3 py-1.5 text-sm font-semibold text-[#b7fbf4] shadow-[0_0_8px_#40E0D066,0_0_22px_#40E0D044,inset_0_0_10px_#40E0D022] sm:text-base">Grades 6–13</span><span aria-hidden="true">·</span> Chess Training for Kids and Youth <span className="rounded-full border border-[#40E0D0]/45 bg-[#40E0D0]/[0.12] px-3 py-1.5 text-sm font-semibold text-[#b7fbf4] shadow-[0_0_8px_#40E0D066,0_0_22px_#40E0D044,inset_0_0_10px_#40E0D022] sm:text-base">(Ages 5–20)</span></p>
-        <h1 className="mt-6 font-serif text-[clamp(2.4rem,6vw,4.5rem)] leading-[1.02] tracking-tight">Learn with clarity.<br /><em className="text-gold">Think beyond.</em></h1>
-        <p className="mt-6 max-w-lg text-lg leading-relaxed text-slate-300">Build knowledge, sharpen your thinking and find confidence in every challenge ’ in mathematics and chess.</p>
+        <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-2 text-base leading-relaxed text-slate-400 [text-shadow:0_0_5px_#40e0d044,0_0_14px_#40e0d066] sm:text-lg">{si ? 'ගණිත ඉගැන්වීම' : 'Mathematics teaching'} {[[si ? '6–9 ශ්‍රේණි' : 'Grades 6–9'], [si ? 'සා/පෙළ' : 'O/L'], [si ? 'උ/පෙළ' : 'A/L']].map(([label]) => <span key={label} className="rounded-md border border-[#40E0D0]/45 bg-[#40E0D0]/[0.12] px-2 py-0.5 text-[0.68rem] font-semibold text-[#b7fbf4] shadow-[0_0_8px_#40E0D066,0_0_22px_#40E0D044,inset_0_0_10px_#40E0D022] sm:text-xs">{label}</span>)}<span className="basis-full" />{si ? 'ළමුන් සහ යෞවනයන් සඳහා චෙස් පුහුණුව' : 'Chess Training for Kids and Youth'} <span className="rounded-md border border-[#40E0D0]/45 bg-[#40E0D0]/[0.12] px-2 py-0.5 text-[0.68rem] font-semibold text-[#b7fbf4] shadow-[0_0_8px_#40E0D066,0_0_22px_#40E0D044,inset_0_0_10px_#40E0D022] sm:text-xs">{si ? 'වයස 5–20' : '(Ages 5–20)'}</span></p>
+        <h1 className="mt-6 font-serif text-[clamp(1.7rem,3.8vw,2.7rem)] leading-[1.02] tracking-tight">{si ? <>පැහැදිලිව ඉගෙන ගන්න.<br /><em className="text-gold italic">සීමාවෙන් ඔබ්බට සිතන්න.</em></> : <>Learn with clarity.<br /><em className="text-gold italic">Think beyond.</em></>}</h1>
+        <p className="mt-6 max-w-lg text-lg leading-relaxed text-slate-300">{si ? 'ගණිතය සහ චෙස් තුළ දැනුම ගොඩනඟා, සිතීමේ හැකියාව දියුණු කර, සෑම අභියෝගයකදීම විශ්වාසයෙන් ඉදිරියට යන්න.' : 'Build knowledge, sharpen your thinking and find confidence in every challenge in mathematics and chess.'}</p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <a href="#mathematics" className={`${btn} bg-amber-500 text-navy-dark hover:brightness-110`}>Explore mathematics <Arrow /></a>
-          <a href="#chess" className={`${btn} border border-white/30 hover:border-gold hover:text-gold`}>Discover chess coaching <Arrow /></a>
+          <a href="#mathematics" className={`${btn} bg-amber-500 text-navy-dark hover:brightness-110`}>{si ? 'ගණිතය ගැන දැනගන්න' : 'Explore mathematics'} <Arrow /></a>
+          <a href="#chess" className={`${btn} border border-white/30 hover:border-gold hover:text-gold`}>{si ? 'චෙස් පුහුණුව හඳුනාගන්න' : 'Discover chess coaching'} <Arrow /></a>
         </div>
       </div>
       <figure className="mx-auto flex w-full max-w-md flex-col rounded-2xl border border-white/15 bg-white/[0.03] p-3 shadow-2xl sm:p-5">
         <div className="mb-4 flex items-center justify-between px-1">
-          <span className="text-[0.62rem] font-semibold tracking-[0.18em] text-slate-300">THINK · PLAN · GROW</span>
+          <span className="text-[0.62rem] font-semibold tracking-[0.18em] text-slate-300">{si ? 'සිතන්න · සැලසුම් කරන්න · වර්ධනය වන්න' : 'THINK · PLAN · GROW'}</span>
           <div role="group" aria-label="Choose home showcase" className="flex rounded-full border border-white/10 bg-black/20 p-1 text-[0.65rem] font-semibold">
-            <button type="button" aria-pressed={!showMath} onClick={() => setShowMath(false)} className={`rounded-full px-3 py-1.5 transition ${!showMath ? 'bg-amber-500 text-white' : 'text-slate-300 hover:text-white'}`}>Chess</button>
-            <button type="button" aria-pressed={showMath} onClick={() => setShowMath(true)} className={`rounded-full px-3 py-1.5 transition ${showMath ? 'bg-amber-500 text-white' : 'text-slate-300 hover:text-white'}`}>Mathematics</button>
+            <button type="button" aria-pressed={!showMath} onClick={() => setShowMath(false)} className={`rounded-full px-3 py-1.5 transition ${!showMath ? 'bg-amber-500 text-white' : 'text-slate-300 hover:text-white'}`}>{si ? 'චෙස්' : 'Chess'}</button>
+            <button type="button" aria-pressed={showMath} onClick={() => setShowMath(true)} className={`rounded-full px-3 py-1.5 transition ${showMath ? 'bg-amber-500 text-white' : 'text-slate-300 hover:text-white'}`}>{si ? 'ගණිතය' : 'Mathematics'}</button>
           </div>
         </div>
         {showMath ? <div className="rounded-lg border border-white/10 bg-[#061a33] p-4 sm:p-5">
@@ -372,8 +386,8 @@ function TopicExperience({ topic, frame }) {
           </div>
           <TopicExperience topic={activeTopic} frame={activeSlide} />
 
-        </div> : <><Board className="border-8 border-white/10 shadow-2xl" /><p className="mt-3 text-center text-xs text-slate-300">White to move · Select a piece to begin.</p></>}
-        <figcaption className="mt-4 text-center font-serif italic text-slate-300">{showMath ? 'Build a clear idea, then use it with confidence.' : 'Every great move begins with understanding.'}</figcaption>
+        </div> : <><Board className="border-8 border-white/10 shadow-2xl" /><p className="mt-3 text-center text-xs text-slate-300">{si ? 'සුදු පිළේ වාරය · ආරම්භ කිරීමට ඉත්තෙකු තෝරන්න.' : 'White to move · Select a piece to begin.'}</p></>}
+        <figcaption className="mt-4 text-center font-serif italic text-slate-300">{showMath ? (si ? 'පැහැදිලි අදහසක් ගොඩනඟා විශ්වාසයෙන් භාවිතා කරන්න.' : 'Build a clear idea, then use it with confidence.') : (si ? 'සෑම විශිෂ්ට පියවරක්ම අවබෝධයෙන් ඇරඹේ.' : 'Every great move begins with understanding.')}</figcaption>
       </figure>
     </div>
   </section>
@@ -386,65 +400,82 @@ function Intro({ eyebrow: label, title, copy, icon }) {
   return <div className="max-w-2xl"><SectionEyebrow icon={icon}>{label}</SectionEyebrow><h2 className={`${h2} text-navy`}>{title}</h2><p className="mt-4 leading-relaxed text-slate-600">{copy}</p></div>
 }
 
-function Mathematics() {
+function Mathematics({ language = 'en' }) {
+  const si = language === 'si'
+  const siTitles = ['1–9 ශ්‍රේණි ගණිතය', 'සාමාන්‍ය පෙළ ගණිතය', 'උසස් පෙළ සංයුක්ත ගණිතය']
+  const siDescriptions = ['එක් එක් ශ්‍රේණියට ගැළපෙන පාඩම් මඟින් ගණිතයේ ශක්තිමත් පදනමක් ගොඩනඟන්න.', 'විෂය නිර්දේශය හොඳින් අවබෝධ කරගෙන විභාග ප්‍රශ්න සඳහා ක්‍රමානුකූලව සූදානම් වන්න.', 'උසස් සංකල්ප තේරුම් ගෙන අභියෝගාත්මක ගැටලු විසඳීමේ හැකියාව වර්ධනය කරගන්න.']
+  const siTags = ['ශක්තිමත් මූලික දැනුම', 'විභාග සූදානම', 'උසස් මට්ටමේ ඉගෙනීම']
+  const siPoints = [
+    ['ශ්‍රේණියට ගැළපෙන පාඩම්', 'ගණනය සහ සංකල්ප පුහුණුව', 'අභ්‍යාස, පුනරීක්ෂණය සහ පුද්ගලික අවධානය'],
+    ['සම්පූර්ණ විෂය නිර්දේශය', 'පසුගිය සහ ආදර්ශ ප්‍රශ්න පත්‍ර', 'සැලසුම්ගත පුනරීක්ෂණය සහ කාල කළමනාකරණය'],
+    ['ශුද්ධ සහ ව්‍යවහාරික ගණිතය', 'ගැටලු විසඳීම සහ නිබන්ධන', 'පසුගිය ප්‍රශ්න පත්‍ර සහ ක්‍රමානුකූල සූදානම'],
+  ]
   return <section id="mathematics" className="bg-[#f6f7f8] py-12 lg:py-16"><div className={wrap}>
-    <Intro eyebrow="MATHEMATICS EDUCATION" icon="math" title="A strong foundation for every next step." copy="From first principles to advanced problem-solving, lessons are shaped around the way each student learns." />
+    <Intro eyebrow={si ? 'ගණිත අධ්‍යාපනය' : 'MATHEMATICS EDUCATION'} icon="math" title={si ? 'සෑම ඉදිරි පියවරකටම ශක්තිමත් පදනමක්.' : 'A strong foundation for every next step.'} copy={si ? 'මූලික සංකල්පවල සිට උසස් ගැටලු විසඳීම දක්වා, එක් එක් සිසුවාගේ ඉගෙනුම් රටාවට ගැළපෙන ලෙස පාඩම් සකස් කර ඇත.' : 'From first principles to advanced problem-solving, lessons are shaped around the way each student learns.'} />
     <div className="mt-12 grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
       {courses.map((c, index) => <article key={c.id} id={c.id} className="group flex scroll-mt-28 flex-col rounded-sm border border-slate-200 bg-white p-6 shadow-[0_8px_30px_#102a5608] transition duration-300 hover:-translate-y-1 hover:border-gold/70 hover:shadow-[0_18px_40px_#102a5618] sm:p-8">
-        <div className="flex items-center justify-between"><span aria-hidden="true" className="grid size-12 place-items-center bg-soft font-serif text-3xl text-gold">{c.icon}</span><span className="text-[0.65rem] font-bold uppercase tracking-[0.16em] text-slate-500">{c.tag}</span></div>
-        <h3 className="mt-6 font-serif text-2xl leading-snug text-navy">{c.title}</h3>
-        <p className="mt-3 leading-relaxed text-slate-600">{c.description}</p>
-        <ul className="my-6 space-y-3 border-t border-slate-200 pt-6 text-sm">{c.points.map(p => <li key={p} className="flex gap-3"><span aria-hidden="true" className="text-gold">✓</span>{p}</li>)}</ul>
-        <AppLink to={['/mathematics/grade-1-9', '/mathematics/ol', '/mathematics/al-combined'][index]} className="mt-auto text-sm font-bold text-navy hover:text-gold">Learn more <Arrow diagonal /></AppLink>
+        <div className="flex items-center justify-between"><span aria-hidden="true" className="grid size-12 place-items-center bg-soft font-serif text-3xl text-gold">{c.icon}</span><span className="text-[0.65rem] font-bold uppercase tracking-[0.16em] text-slate-500">{si ? siTags[index] : c.tag}</span></div>
+        <h3 className="mt-6 font-serif text-2xl leading-snug text-navy">{si ? siTitles[index] : c.title}</h3>
+        <p className="mt-3 leading-relaxed text-slate-600">{si ? siDescriptions[index] : c.description}</p>
+        <ul className="my-6 space-y-3 border-t border-slate-200 pt-6 text-sm">{c.points.map((p, pointIndex) => <li key={p} className="flex gap-3"><span aria-hidden="true" className="text-gold">✓</span>{si ? siPoints[index][pointIndex] : p}</li>)}</ul>
+        <AppLink to={['/mathematics/grade-1-9', '/mathematics/ol', '/mathematics/al-combined'][index]} className="mt-auto text-sm font-bold text-navy hover:text-gold">{si ? 'වැඩිදුර ඉගෙන ගන්න' : 'Learn more'} <Arrow diagonal /></AppLink>
       </article>)}
     </div>
   </div></section>
 }
 
-function Chess() {
+function Chess({ language = 'en' }) {
+  const si = language === 'si'
   const topics = ['Rules & fundamentals', 'Opening principles', 'Middlegame strategy', 'Endgame technique', 'Tactics & calculation', 'Game analysis']
+  const siTopics = ['නීති සහ මූලික කරුණු', 'ආරම්භක ක්‍රීඩා මූලධර්ම', 'මැද ක්‍රීඩා උපායමාර්ග', 'අවසාන ක්‍රීඩා තාක්ෂණය', 'උපක්‍රම සහ ගණනය', 'ක්‍රීඩා විශ්ලේෂණය']
   return <section id="chess" className="relative overflow-hidden bg-navy py-12 text-white lg:py-16"><div className="absolute inset-y-0 right-0 hidden w-1/3 bg-white/[0.025] lg:block" /><div className={`${wrap} relative grid items-center gap-12 lg:grid-cols-2 lg:gap-20`}>
-    <figure className="mx-auto w-full max-w-lg rounded-sm border border-white/10 bg-white/[0.03] p-4 sm:p-6"><Board className="border-4 border-gold/30" /><figcaption className="mt-4 text-center font-serif italic text-slate-300">A game of patience, perspective and possibility.</figcaption></figure>
+    <figure className="mx-auto w-full max-w-lg rounded-sm border border-white/10 bg-white/[0.03] p-4 sm:p-6"><Board className="border-4 border-gold/30" /><figcaption className="mt-4 text-center font-serif italic text-slate-300">{si ? 'ඉවසීම, දෘෂ්ටිකෝණය සහ හැකියාවන් පිළිබඳ ක්‍රීඩාවක්.' : 'A game of patience, perspective and possibility.'}</figcaption></figure>
     <div>
-      <SectionEyebrow icon="chess">CHESS COACHING</SectionEyebrow>
-      <h2 className={h2}>Make your <em className="text-gold">next move</em> a thoughtful one.</h2>
-      <p className="mt-5 leading-relaxed text-slate-300">Chess is a wonderful way to practise clear thinking. Learn the principles behind the pieces, then build the confidence to make them your own.</p>
-      <ul className="mt-8 grid gap-x-8 sm:grid-cols-2">{topics.map((t, i) => <li key={t} className="flex items-center gap-4 border-b border-white/15 py-3 text-sm"><span className="text-xs tracking-widest text-gold">0{i + 1}</span>{t}</li>)}</ul>
-      <p className="mt-5 text-sm text-slate-300">For beginners through advanced players, including preparation for competitive play.</p>
-      <AppLink to="/contact" className={`${btn} mt-8 bg-amber-500 text-navy-dark hover:brightness-110`}>Ask about chess coaching <Arrow /></AppLink>
+      <SectionEyebrow icon="chess">{si ? 'චෙස් පුහුණුව' : 'CHESS COACHING'}</SectionEyebrow>
+      <h2 className={h2}>{si ? <>ඔබේ <em className="text-gold">ඊළඟ පියවර</em> සිතාමතා ගන්න.</> : <>Make your <em className="text-gold">next move</em> a thoughtful one.</>}</h2>
+      <p className="mt-5 leading-relaxed text-slate-300">{si ? 'පැහැදිලිව සිතීමට පුහුණු වීමට චෙස් කදිම ක්‍රමයකි. ඉත්තන් පිටුපස ඇති මූලධර්ම ඉගෙනගෙන, ඒවා ඔබේම ක්‍රීඩාවට විශ්වාසයෙන් යොදාගන්න.' : 'Chess is a wonderful way to practise clear thinking. Learn the principles behind the pieces, then build the confidence to make them your own.'}</p>
+      <ul className="mt-8 grid gap-x-8 sm:grid-cols-2">{topics.map((t, i) => <li key={t} className="flex items-center gap-4 border-b border-white/15 py-3 text-sm"><span className="text-xs tracking-widest text-gold">0{i + 1}</span>{si ? siTopics[i] : t}</li>)}</ul>
+      <p className="mt-5 text-sm text-slate-300">{si ? 'ආරම්භක සිට උසස් මට්ටම දක්වා ක්‍රීඩකයන්ට, තරග සඳහා සූදානමද ඇතුළත්ව.' : 'For beginners through advanced players, including preparation for competitive play.'}</p>
+      <AppLink to="/contact" className={`${btn} mt-8 bg-amber-500 text-navy-dark hover:brightness-110`}>{si ? 'චෙස් පුහුණුව ගැන විමසන්න' : 'Ask about chess coaching'} <Arrow /></AppLink>
     </div>
   </div></section>
 }
 
-function WhyChoose() {
+function WhyChoose({ language = 'en' }) {
+  const si = language === 'si'
+  const siReasons = [['සංකල්ප තේරුම් ගන්න', 'එක් ප්‍රශ්නයකට පමණක් නොව, විෂය කරුණු හොඳින් භාවිතා කළ හැකි මෙවලම් සිසුන්ට ලබාදේ.'], ['ස්වාධීනව සිතන්න', 'මඟපෙන්වූ පුහුණුවෙන් ක්‍රමයක් තෝරාගෙන, විසඳා, පිළිතුර පරීක්ෂා කිරීමට උපකාරී වේ.'], ['විශ්වාසයෙන් වර්ධනය වන්න', 'ප්‍රශ්න, පුහුණුව සහ ක්‍රමානුකූල දියුණුව සඳහා සහායක ඉගෙනුම් පරිසරයක්.'], ['කුතුහලයෙන් ඉගෙන ගන්න', 'ගණිතය සහ චෙස් වඩාත් රසවත් වන්නේ ඒවායේ අදහස් තේරුම් ගත් විටය.']]
   return <section id="why" className="py-12 lg:py-16"><div className={wrap}>
-    <Intro eyebrow="THE LEARNING APPROACH" title="Knowledge that stays with you." copy="Good teaching gives students the tools and confidence to keep learning for themselves." />
-    <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">{reasons.map(([n, title, copy]) => <article key={n} className="border-t border-slate-300 pt-6"><span className="font-serif text-2xl text-gold">{n}</span><h3 className="mt-4 text-lg font-bold text-navy">{title}</h3><p className="mt-2 text-sm leading-relaxed text-slate-600">{copy}</p></article>)}</div>
+    <Intro eyebrow={si ? 'ඉගෙනුම් ප්‍රවේශය' : 'THE LEARNING APPROACH'} title={si ? 'ඔබ සමඟ රැඳෙන දැනුම.' : 'Knowledge that stays with you.'} copy={si ? 'හොඳ ඉගැන්වීම සිසුන්ට තමන්ම ඉගෙනීම දිගටම කරගෙන යාමට අවශ්‍ය මෙවලම් සහ විශ්වාසය ලබාදෙයි.' : 'Good teaching gives students the tools and confidence to keep learning for themselves.'} />
+    <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">{reasons.map(([n, title, copy], index) => <article key={n} className="border-t border-slate-300 pt-6"><span className="font-serif text-2xl text-gold">{n}</span><h3 className="mt-4 text-lg font-bold text-navy">{si ? siReasons[index][0] : title}</h3><p className="mt-2 text-sm leading-relaxed text-slate-600">{si ? siReasons[index][1] : copy}</p></article>)}</div>
   </div></section>
 }
 
-function Instructor() {
+function Instructor({ language = 'en' }) {
+  const si = language === 'si'
   return <section id="instructor" className="bg-soft py-12 lg:py-16"><div className={`${wrap} grid gap-10 lg:grid-cols-[1fr_1.4fr]`}>
-    <div className="grid min-h-64 place-items-center overflow-hidden bg-white p-5 sm:p-8"><img src={logoUrl} alt="Think Beyond Mathematics & Chess logo" className="h-full max-h-72 w-full object-contain" /></div>
+    <div className="grid min-h-64 place-items-center overflow-hidden bg-white p-5 sm:p-8"><BrandLockup vertical /></div>
     <div>
-      <p className={eyebrow}>YOUR INSTRUCTOR</p>
+      <p className={eyebrow}>{si ? 'ඔබේ ගුරුවරයා' : 'YOUR INSTRUCTOR'}</p>
       <h2 className={`${h2} break-words text-navy`}>W.M.H.S. Wickramarathana</h2>
-      <p className="mt-4 font-semibold">B.Sc. in Physical Science<span className="block font-normal text-slate-600">University of Ruhuna</span></p>
-      <ul className="mt-6 divide-y divide-slate-200 border-y border-slate-200 text-sm text-slate-700">{["Comprehensive Master's Training in Java Development", 'Former Industrial Systems Engineer', 'Former Software Engineer Intern'].map((x, i) => <li key={x} className="flex gap-4 py-4"><span className="text-xs tracking-widest text-gold">0{i + 1}</span>{x}</li>)}</ul>
-      <p className="mt-6 text-slate-600">A background in science, engineering and software shapes a practical, structured approach to teaching.</p>
+      <p className="mt-4 font-semibold">{si ? 'භෞතික විද්‍යාව පිළිබඳ විද්‍යා ප්‍රථම උපාධිය' : 'B.Sc. in Physical Science'}<span className="block font-normal text-slate-600">{si ? 'රුහුණු විශ්වවිද්‍යාලය' : 'University of Ruhuna'}</span></p>
+      <ul className="mt-6 divide-y divide-slate-200 border-y border-slate-200 text-sm text-slate-700">{(si ? ['ජාවා සංවර්ධනය පිළිබඳ විස්තීර්ණ මාස්ටර් පුහුණුව', 'කාර්මික පද්ධති ඉංජිනේරුවරයෙකු ලෙස සේවය කළ පළපුරුද්ද', 'මෘදුකාංග ඉංජිනේරු අභ්‍යාසලාභියෙකු ලෙස සේවය කළ පළපුරුද්ද'] : ["Comprehensive Master's Training in Java Development", 'Former Industrial Systems Engineer', 'Former Software Engineer Intern']).map((x, i) => <li key={x} className="flex gap-4 py-4"><span className="text-xs tracking-widest text-gold">0{i + 1}</span>{x}</li>)}</ul>
+      <p className="mt-6 text-slate-600">{si ? 'විද්‍යාව, ඉංජිනේරු සහ මෘදුකාංග පිළිබඳ පසුබිම ඉගැන්වීමට ප්‍රායෝගික, ක්‍රමානුකූල ප්‍රවේශයක් එක් කරයි.' : 'A background in science, engineering and software shapes a practical, structured approach to teaching.'}</p>
     </div>
   </div></section>
 }
 
-function Steps() {
+function Steps({ language = 'en' }) {
+  const si = language === 'si'
   const steps = [['Get in touch', 'Call and tell us the grade or chess level.'], ['Talk it through', 'Discuss goals, class times and location.'], ['Start learning', 'Begin with lessons suited to the student.']]
+  const siSteps = [['සම්බන්ධ වන්න', 'අමතා ශ්‍රේණිය හෝ චෙස් මට්ටම කියන්න.'], ['විස්තර කතා කරගන්න', 'ඉලක්ක, පන්ති වේලාව සහ ස්ථානය සාකච්ඡා කරන්න.'], ['ඉගෙනීම අරඹන්න', 'සිසුවාට ගැළපෙන පාඩම් සමඟ ආරම්භ කරන්න.']]
   return <section className="bg-white py-12 text-navy"><div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
-    <h2 className="font-serif text-4xl">How to join</h2>
-    <ol className="mt-10 grid gap-6 md:grid-cols-3">{steps.map(([t, d], i) => <li key={t} className="rounded-lg border border-slate-200 bg-soft p-6"><span className="grid size-10 place-items-center rounded-full bg-navy font-bold text-gold">{i + 1}</span><h3 className="mt-4 text-lg font-bold">{t}</h3><p className="mt-2 text-slate-600">{d}</p></li>)}</ol>
+    <h2 className="font-serif text-4xl">{si ? 'සම්බන්ධ වන්නේ කෙසේද?' : 'How to join'}</h2>
+    <ol className="mt-10 grid gap-6 md:grid-cols-3">{steps.map(([t, d], i) => <li key={t} className="rounded-lg border border-slate-200 bg-soft p-6"><span className="grid size-10 place-items-center rounded-full bg-navy font-bold text-gold">{i + 1}</span><h3 className="mt-4 text-lg font-bold">{si ? siSteps[i][0] : t}</h3><p className="mt-2 text-slate-600">{si ? siSteps[i][1] : d}</p></li>)}</ol>
   </div></section>
 }
 
-function LearningSignals() {
+function LearningSignals({ language = 'en' }) {
+  const si = language === 'si'
   const signals = [
     { label: 'Explore', color: 'red' },
     { label: 'Focus', color: 'yellow' },
@@ -454,7 +485,7 @@ function LearningSignals() {
     <div className={`${wrap} flex flex-wrap items-center justify-center gap-8 sm:gap-14`}>
       {signals.map(({ label, color }) => <div key={color} className="flex items-center gap-3">
         <span aria-hidden="true" className={`signal-bubble signal-${color}`} />
-        <span className="text-xs font-bold uppercase tracking-[0.18em] text-slate-300">{label}</span>
+        <span className="text-xs font-bold uppercase tracking-[0.18em] text-slate-300">{si ? ({ Explore: 'ගවේෂණය', Focus: 'අවධානය', Progress: 'ප්‍රගතිය' }[label]) : label}</span>
       </div>)}
     </div>
   </section>
@@ -557,22 +588,23 @@ function ContactIcon({ type, className = 'size-5' }) {
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className}>{icon}</svg>
 }
 
-function ContactPreview() {
+function ContactPreview({ language = 'en' }) {
+  const si = language === 'si'
   return <section id="contact" className="relative isolate overflow-hidden bg-[#f5f7fa] py-12 text-navy lg:py-16">
     <div aria-hidden="true" className="pointer-events-none absolute -right-32 top-0 size-[30rem] rounded-full border border-white/30" />
     <div className={`${wrap} relative`}>
       <div className="mb-10 max-w-2xl lg:mb-14">
-        <p className="text-xs font-bold tracking-[0.2em] text-navy/70">CONTACT / ENQUIRIES</p>
-        <h2 className="mt-4 font-serif text-4xl leading-tight sm:text-5xl lg:text-6xl">Let’s plan your next step.</h2>
-        <p className="mt-4 max-w-xl text-base leading-7 text-navy/75 sm:text-lg">Ask about mathematics classes or chess coaching. Call directly and we can help you find the right place to start.</p>
+        <p className="text-xs font-bold tracking-[0.2em] text-navy/70">{si ? 'සම්බන්ධතා / විමසීම්' : 'CONTACT / ENQUIRIES'}</p>
+        <h2 className="mt-4 font-serif text-4xl leading-tight sm:text-5xl lg:text-6xl">{si ? 'ඔබේ ඊළඟ පියවර සැලසුම් කරමු.' : 'Let’s plan your next step.'}</h2>
+        <p className="mt-4 max-w-xl text-base leading-7 text-navy/75 sm:text-lg">{si ? 'ගණිත පන්ති හෝ චෙස් පුහුණුව ගැන විමසන්න. අමතන්න, ආරම්භ කිරීමට සුදුසු මඟ සොයාගැනීමට අපි උදව් කරන්නම්.' : 'Ask about mathematics classes or chess coaching. Call directly and we can help you find the right place to start.'}</p>
       </div>
       <div className="grid items-stretch gap-5 lg:grid-cols-[1.05fr_.95fr] lg:gap-7">
         <div className="rounded-2xl bg-navy-dark p-6 text-white shadow-[0_24px_60px_#00143330] sm:p-9 lg:p-11">
           <div className="flex items-center justify-between gap-4">
-            <div><p className="text-xs font-bold tracking-[0.2em] text-[#7dd3fc]">CALL OR MESSAGE</p><h3 className="mt-3 font-serif text-2xl sm:text-3xl">Talk about classes</h3></div>
+            <div><p className="text-xs font-bold tracking-[0.2em] text-[#7dd3fc]">{si ? 'අමතන්න හෝ පණිවිඩයක් එවන්න' : 'CALL OR MESSAGE'}</p><h3 className="mt-3 font-serif text-2xl sm:text-3xl">{si ? 'පන්ති ගැන කතා කරමු' : 'Talk about classes'}</h3></div>
             <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full bg-white/10 text-xl text-[#7dd3fc]">↗</span>
           </div>
-          <p className="mt-3 max-w-md leading-7 text-slate-300">Choose either number to call. Both are available for class enquiries.</p>
+          <p className="mt-3 max-w-md leading-7 text-slate-300">{si ? 'ඇමතුමක් සඳහා අංක දෙකෙන් එකක් තෝරන්න. පන්ති විමසීම් සඳහා අංක දෙකම භාවිතා කළ හැකිය.' : 'Choose either number to call. Both are available for class enquiries.'}</p>
           <div className="mt-7 grid justify-items-center gap-3">
             { [['+94715437643', '071 543 7643'], ['+94772487643', '077 248 7643']].map(([tel, label]) => <div key={tel} className="inline-flex items-center justify-center gap-4 rounded-xl border border-white/15 bg-white/[0.04] px-4 py-3 transition hover:border-sky-300/70 hover:bg-white/[0.08]">
               <div className="flex shrink-0 items-center gap-2.5">
@@ -585,17 +617,17 @@ function ContactPreview() {
         </div>
         <div className="flex flex-col justify-between rounded-2xl border border-navy/10 bg-white/75 p-6 shadow-[0_18px_50px_#00296612] backdrop-blur sm:p-9 lg:p-11">
           <div>
-            <p className="text-xs font-bold tracking-[0.2em] text-navy/60">CLASS INFORMATION</p>
+            <p className="text-xs font-bold tracking-[0.2em] text-navy/60">{si ? 'පන්ති තොරතුරු' : 'CLASS INFORMATION'}</p>
             <div className="mt-6 flex gap-4 border-b border-navy/10 pb-6">
               <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-100 text-lg text-navy">⌖</span>
-              <div><h3 className="font-serif text-2xl">Location</h3><p className="mt-2 leading-7 text-slate-600">Teaching location is being confirmed. Call for the latest details.</p></div>
+              <div><h3 className="font-serif text-2xl">{si ? 'ස්ථානය' : 'Location'}</h3><p className="mt-2 leading-7 text-slate-600">{si ? 'ඉගැන්වීමේ ස්ථානය තහවුරු කරමින් පවතී. නවතම තොරතුරු සඳහා අමතන්න.' : 'Teaching location is being confirmed. Call for the latest details.'}</p></div>
             </div>
             <div className="flex gap-4 py-6">
               <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-100 text-lg text-navy">✦</span>
-              <div><h3 className="font-serif text-2xl">Mathematics & chess</h3><p className="mt-2 leading-7 text-slate-600">Supportive learning for students and families, from school mathematics to chess coaching.</p></div>
+              <div><h3 className="font-serif text-2xl">{si ? 'ගණිතය සහ චෙස්' : 'Mathematics & chess'}</h3><p className="mt-2 leading-7 text-slate-600">{si ? 'පාසල් ගණිතයේ සිට චෙස් පුහුණුව දක්වා සිසුන්ට සහ පවුල්වලට සහායක ඉගෙනුමක්.' : 'Supportive learning for students and families, from school mathematics to chess coaching.'}</p></div>
             </div>
           </div>
-          <a href="tel:+94715437643" className="mt-5 inline-flex min-h-12 items-center justify-center gap-3 self-start rounded-full bg-navy px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-navy-dark">Call to enquire <Arrow diagonal /></a>
+          <a href="tel:+94715437643" className="mt-5 inline-flex min-h-12 items-center justify-center gap-3 self-start rounded-full bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:from-yellow-500 hover:via-orange-600 hover:to-red-600">{si ? 'විමසීමට අමතන්න' : 'Call to enquire'} <Arrow diagonal /></a>
         </div>
       </div>
     </div>
@@ -607,7 +639,14 @@ const contactNumbers = [
   { international: '+94772487643', display: '077 248 7643' },
 ]
 
-function Contact() {
+function Contact({ language = 'en' }) {
+  const si = language === 'si'
+  if (si) return <>
+    <section className="bg-navy-dark py-14 text-white sm:py-20"><div className={wrap}><SectionEyebrow icon="math">සම්බන්ධතා සහ විමසීම්</SectionEyebrow><h1 className="mt-5 max-w-4xl font-serif text-[clamp(1.7rem,3.8vw,2.7rem)] leading-[1.02]">ඔබගේ ඊළඟ පියවර <em className="text-gold">සැලසුම් කරමු.</em></h1><p className="mt-5 max-w-3xl text-lg leading-8 text-slate-300">ගණිත පන්ති හෝ චෙස් පුහුණුව ගැන ප්‍රශ්න තිබේද? ඔබගේ ඉගෙනුම් අරමුණු සහ සුදුසු වැඩසටහන පිළිබඳ කතා කිරීමට අප අමතන්න.</p><div className="mt-8 flex flex-wrap gap-3"><a href="tel:+94715437643" className="rounded-lg bg-amber-500 px-5 py-3 font-bold text-navy-dark">දැන් අමතන්න</a><a href="https://wa.me/94715437643" target="_blank" rel="noreferrer" className="rounded-lg border border-white/25 px-5 py-3">WhatsApp පණිවිඩයක් යවන්න</a></div></div></section>
+    <section className="bg-navy py-12 text-white"><div className={wrap}><h2 className="font-serif text-3xl">පන්ති පිළිබඳ විමසන්න</h2><p className="mt-3 text-slate-300">පහත අංකයකට අමතන්න හෝ WhatsApp පණිවිඩයක් එවන්න.</p><div className="mt-6 grid gap-4 sm:grid-cols-2">{contactNumbers.map(({international,display})=><article key={international} className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-white/10 p-5"><a href={`tel:${international}`} className="text-2xl font-semibold">{display}</a><div className="flex gap-3"><a href={`tel:${international}`} className="rounded-lg bg-white/10 px-4 py-2">අමතන්න</a><a href={`https://wa.me/${international.replace(/\D/g, '')}`} target="_blank" rel="noreferrer" className="rounded-lg border border-emerald-300/30 px-4 py-2">WhatsApp</a></div></article>)}</div></div></section>
+    <section className="bg-white py-14"><div className={wrap}><h2 className={h2}>ඔබට ගැළපෙන ඉගෙනුම් වැඩසටහන තෝරන්න.</h2><p className="mt-4 text-slate-600">ශිෂ්‍යයාගේ ඉගෙනුම් අවශ්‍යතාවයට ගැළපෙන වැඩසටහනක් පිළිබඳ විමසන්න.</p><div className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[['1–9 ශ්‍රේණි ගණිතය','මූලික සංකල්ප, ගණනය කිරීමේ හැකියාව සහ පාසල් විභාග සඳහා සූදානම.','/mathematics/grades-1-9'],['සාමාන්‍ය පෙළ ගණිතය','විෂය නිර්දේශය, විභාග සූදානම සහ පසුගිය ප්‍රශ්න පත්‍ර සාකච්ඡා.','/mathematics/ordinary-level'],['උසස් පෙළ සංයුක්ත ගණිතය','ශුද්ධ හා ව්‍යවහාරික ගණිතය සහ ස්වාධීන ගැටලු විසඳීම.','/mathematics/advanced-level'],['චෙස් පුහුණුව','ආරම්භක මූලධර්මයේ සිට උසස් උපායමාර්ග සහ තරග සූදානම දක්වා.','/chess-coaching']].map(([title,copy,to])=><article key={to} className="flex flex-col rounded-xl border bg-[#f8fafc] p-5"><h3 className="font-serif text-xl text-navy">{title}</h3><p className="mt-3 flex-1 leading-6 text-slate-600">{copy}</p><AppLink to={to} className="mt-5 font-semibold text-blue-700">වැඩි විස්තර <Arrow diagonal /></AppLink></article>)}</div></div></section>
+    <section className="bg-[#f5f7fa] py-12"><div className={wrap}><h2 className="font-serif text-3xl text-navy">පන්ති පැවැත්වෙන ස්ථානය</h2><p className="mt-3 max-w-3xl leading-7 text-slate-600">ඉගැන්වීමේ ස්ථානය පිළිබඳ තොරතුරු තහවුරු වෙමින් පවතී. නවතම තොරතුරු සහ පන්ති සැකසුම් දැනගැනීමට කරුණාකර සෘජුවම අමතන්න.</p><a href="tel:+94715437643" className="mt-5 inline-block rounded-lg bg-navy px-5 py-3 text-white">විමසීමට අමතන්න</a></div></section>
+  </>
   const programmes = [
     { icon: 'grades', label: 'PROGRAMME 01 · GRADES 1–9', title: 'Build strong foundations.', copy: 'Mathematics learning focused on understanding basic concepts, developing calculation skills and preparing for school Term Tests and Year-End Examinations.', href: '/mathematics/grades-1-9', link: 'Explore Grades 1–9' },
     { icon: 'ol', label: 'PROGRAMME 02 · G.C.E. O/L', title: 'Prepare with confidence.', copy: 'Structured O/L Mathematics learning, syllabus coverage, examination preparation and dedicated past paper discussions.', href: '/mathematics/ordinary-level', link: 'Explore O/L Mathematics' },
@@ -625,7 +664,7 @@ function Contact() {
     <section className="relative overflow-hidden bg-navy-dark text-white">
       <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-36 size-[34rem] rounded-full border border-[#40E0D0]/10" />
       <div className={`${wrap} relative grid items-center gap-8 py-12 sm:py-16 lg:grid-cols-[1.15fr_.85fr] lg:gap-14 lg:py-20`}>
-        <div><SectionEyebrow icon="math">CONTACT / ENQUIRIES</SectionEyebrow><h1 className="mt-5 max-w-3xl font-serif text-[clamp(2.7rem,5.5vw,4.8rem)] leading-[1.05] tracking-tight">Let’s plan your <em className="text-gold">next step.</em></h1><p className="mt-5 max-w-2xl text-lg leading-8 text-slate-300">Have questions about mathematics classes or chess coaching? Get in touch to discuss your learning goals, find the right programme and learn more about available class arrangements.</p><div className="mt-8 flex flex-wrap gap-3"><a href="tel:+94715437643" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-amber-500 px-5 py-3 text-sm font-bold text-navy-dark transition hover:-translate-y-0.5 hover:brightness-110"><ContactIcon type="phone" />Call Now</a><a href="#enquiry-form" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-white/25 px-5 py-3 text-sm font-semibold text-white transition hover:border-[#40E0D0]/60 hover:bg-white/[0.06]">Send an Enquiry <span aria-hidden="true">↓</span></a></div></div>
+        <div><SectionEyebrow icon="math">CONTACT / ENQUIRIES</SectionEyebrow><h1 className="mt-5 max-w-3xl font-serif text-[clamp(1.7rem,3.8vw,2.7rem)] leading-[1.02] tracking-tight">Let’s plan your <em className="text-gold">next step.</em></h1><p className="mt-5 max-w-2xl text-lg leading-8 text-slate-300">Have questions about mathematics classes or chess coaching? Get in touch to discuss your learning goals, find the right programme and learn more about available class arrangements.</p><div className="mt-8 flex flex-wrap gap-3"><a href="tel:+94715437643" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-amber-500 px-5 py-3 text-sm font-bold text-navy-dark transition hover:-translate-y-0.5 hover:brightness-110"><ContactIcon type="phone" />Call Now</a><a href="#enquiry-form" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-white/25 px-5 py-3 text-sm font-semibold text-white transition hover:border-[#40E0D0]/60 hover:bg-white/[0.06]">Send an Enquiry <span aria-hidden="true">↓</span></a></div></div>
         <aside className="rounded-2xl border border-white/10 bg-white/[0.04] p-6 sm:p-8"><p className="text-xs font-bold tracking-[0.2em] text-[#b7fbf4]">START WITH A CONVERSATION</p><h2 className="mt-4 font-serif text-2xl leading-snug sm:text-3xl">Find a programme that fits the student.</h2><p className="mt-3 leading-7 text-slate-300">Talk through goals, current level and class arrangements for Mathematics or Chess Coaching.</p><div className="mt-6 flex flex-wrap gap-2"><span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-slate-300">Mathematics</span><span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-slate-300">Chess Coaching</span><span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-slate-300">Individual or group</span></div></aside>
       </div>
     </section>
@@ -654,13 +693,14 @@ function Contact() {
   </>
 }
 
-function Footer() {
-  return <footer className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#041225]/95 py-2.5 text-xs text-slate-300 shadow-[0_-12px_40px_#020b1880] backdrop-blur-xl"><div className={`${wrap} flex flex-col gap-2 text-white`}>
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1"><p className="footer-tagline text-xs font-semibold sm:text-sm">Learn with clarity. Think beyond.</p><p className="footer-motto hidden text-[0.65rem] text-slate-400 xl:block">The road to becoming a thinker beyond the frame.</p><p className="ml-auto text-[0.65rem] sm:text-xs">© {new Date().getFullYear()} W.M.H.S. Wickramarathana</p></div>
+function Footer({ language = 'en' }) {
+  const si = language === 'si'
+  return <footer className="site-chrome fixed inset-x-0 bottom-0 z-40 border-t border-sky-300/15 py-2.5 text-xs text-slate-300 shadow-[0_-12px_40px_#020b1880] backdrop-blur-xl"><div className={`${wrap} flex flex-col gap-2 text-white`}>
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1"><p className="footer-tagline text-xs font-semibold sm:text-sm">{si ? 'පැහැදිලිව ඉගෙන ගන්න. සීමාවෙන් ඔබ්බට සිතන්න.' : 'Learn with clarity. Think beyond.'}</p><p className="footer-motto hidden text-[0.65rem] text-slate-400 xl:block">{si ? 'සීමාවෙන් ඔබ්බට සිතන අයෙකු වීමේ මාවත.' : 'The road to becoming a thinker beyond the frame.'}</p><p className="ml-auto text-[0.65rem] sm:text-xs">© {new Date().getFullYear()} W.M.H.S. Wickramarathana</p></div>
   </div></footer>
 }
 function PageIntro({ eyebrow: label, title, copy }) {
-  return <section className="bg-[#f5f7fa] py-10 sm:py-12"><div className={wrap}><p className="inline-flex max-w-full items-center rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-[0.68rem] font-extrabold leading-tight tracking-[0.14em] text-[#1452c5] shadow-sm sm:text-xs">{label}</p><h1 className="mt-5 max-w-4xl font-serif text-4xl leading-tight text-navy sm:text-5xl lg:text-6xl">{title}</h1><p className="mt-5 max-w-2xl text-lg leading-8 text-slate-600">{copy}</p></div></section>
+  return <section className="bg-[#f5f7fa] py-10 sm:py-12"><div className={wrap}><p className="inline-flex max-w-full items-center rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-[0.68rem] font-extrabold leading-tight tracking-[0.14em] text-[#1452c5] shadow-sm sm:text-xs">{label}</p><h1 className="mt-5 max-w-4xl font-serif text-[clamp(1.7rem,3.8vw,2.7rem)] leading-[1.02] text-navy">{title}</h1><p className="mt-5 max-w-2xl text-lg leading-8 text-slate-600">{copy}</p></div></section>
 }
 
 const mathProgrammeRoutes = ['/mathematics/grades-1-9', '/mathematics/ordinary-level', '/mathematics/advanced-level']
@@ -693,7 +733,8 @@ function MathProgrammeVisual({ type, label, tone }) {
   </div>
 }
 
-function MathematicsHeroVisual() {
+function MathematicsHeroVisual({ language = 'en' }) {
+  const si = language === 'si'
   return <div className="relative mx-auto w-full max-w-xl overflow-hidden rounded-3xl border border-white/10 bg-white/[0.035] p-5 shadow-2xl sm:p-8">
     <div className="absolute -right-8 -top-12 size-48 rounded-full border border-[#40E0D0]/15" aria-hidden="true" />
     <div className="relative flex items-center justify-between"><div><p className="text-[0.65rem] font-bold tracking-[0.2em] text-[#b7fbf4]">EXPLORE · REASON · UNDERSTAND</p><p className="mt-2 text-sm text-slate-400">One idea connects to another.</p></div><span className="grid size-11 place-items-center rounded-xl border border-white/10 bg-white/[0.05] font-serif text-2xl text-[#b7fbf4]" aria-hidden="true">∑</span></div>
@@ -701,37 +742,43 @@ function MathematicsHeroVisual() {
   </div>
 }
 
-function MathematicsPage() {
+function MathematicsPage({ language = 'en' }) {
+  const si = language === 'si'
+  const localizedProgrammes = [sinhalaCourseDetails.grade, sinhalaCourseDetails.ol, sinhalaCourseDetails.al]
+  const localizedAbilities = [
+    ['pattern', 'තාර්කික චින්තනය', 'සම්බන්ධතා, රටා සහ ගණිත මූලධර්ම අවබෝධ කරගන්න.'], ['choice', 'විවේචනාත්මක චින්තනය', 'විවිධ ක්‍රම ඇගයීමට ලක් කර සුදුසු විසඳුම් තෝරන්න.'], ['steps', 'විශ්ලේෂණාත්මක තර්කනය', 'සංකීර්ණ ගැටලු තේරුම්ගත හැකි කුඩා පියවරවලට වෙන් කරන්න.'], ['solve', 'ස්වාධීන ගැටලු විසඳීම', 'නුහුරු අභියෝගවලට මුහුණ දීමේ විශ්වාසය ගොඩනඟන්න.'], ['curiosity', 'ගණිත කුතුහලය', 'ගණිතයේ න්‍යායන් සහ භාවිතයන් සොයාගන්න.'],
+  ]
+  const localizedStages = [['අවබෝධ කරගන්න', 'පැහැදිලි විස්තර සහ අර්ථවත් උදාහරණ මඟින් සංකල්ප ඉගෙන ගන්න.'], ['පුහුණු වන්න', 'මඟපෙන්වූ අභ්‍යාස සහ ක්‍රමානුකූල ප්‍රශ්න මඟින් අවබෝධය තහවුරු කරගන්න.'], ['සිතන්න', 'ස්වාධීන තර්කනය සහ විවිධ ගැටලු විසඳීමේ ක්‍රම වර්ධනය කරගන්න.'], ['දියුණු වන්න', 'වැරදි සමාලෝචනය කර, සංකල්ප නැවත අධ්‍යයනය කර, විභාග ප්‍රතිඵල ශක්තිමත් කරගන්න.']]
   return <>
     <section className="relative overflow-hidden bg-navy-dark text-white">
       <div aria-hidden="true" className="pointer-events-none absolute -left-48 -top-48 size-[34rem] rounded-full border border-[#40E0D0]/10" />
       <div className={`${wrap} relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.05fr_.95fr] lg:gap-16 lg:py-20`}>
-        <div><SectionEyebrow icon="math">MATHEMATICS LEARNING</SectionEyebrow><h1 className="mt-5 max-w-3xl font-serif text-[clamp(2.6rem,5.4vw,4.7rem)] leading-[1.05] tracking-tight">Understand mathematics.<br /><em className="text-gold">Think independently.</em><br />Go beyond.</h1><p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">Structured mathematics education for Sri Lankan school students, from primary foundations to Advanced Level Combined Mathematics. Develop conceptual understanding, logical reasoning and independent problem-solving abilities through meaningful learning.</p><div className="mt-8 flex flex-wrap gap-3"><a href="#math-programmes" className="inline-flex min-h-12 items-center justify-center gap-3 rounded-lg bg-amber-500 px-5 py-3 text-sm font-bold text-navy-dark transition hover:-translate-y-0.5 hover:brightness-110">Explore Mathematics Programmes <Arrow /></a><AppLink to="/contact" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/25 px-5 py-3 text-sm font-semibold text-white transition hover:border-[#40E0D0]/60 hover:bg-white/[0.06]">Contact for Classes</AppLink></div></div>
-        <MathematicsHeroVisual />
+        <div><SectionEyebrow icon="math">{si ? 'ගණිත ඉගෙනුම' : 'MATHEMATICS LEARNING'}</SectionEyebrow><h1 className="mt-5 max-w-3xl font-serif text-[clamp(1.7rem,3.8vw,2.7rem)] leading-[1.02] tracking-tight">{si ? <>ගණිතය අවබෝධ කරගන්න.<br /><em className="text-gold">ස්වාධීනව සිතන්න.</em><br />තවත් ඉදිරියට යන්න.</> : <>Understand mathematics.<br /><em className="text-gold">Think independently.</em><br />Go beyond.</>}</h1><p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">{si ? 'ප්‍රාථමික පදනමේ සිට උසස් පෙළ සංයුක්ත ගණිතය දක්වා ශ්‍රී ලාංකික පාසල් සිසුන් සඳහා ක්‍රමානුකූල ගණිත අධ්‍යාපනය. අර්ථවත් ඉගෙනුම තුළින් සංකල්ප අවබෝධය, තාර්කික තර්කනය සහ ස්වාධීනව ගැටලු විසඳීමේ හැකියාව වර්ධනය කරගන්න.' : 'Structured mathematics education for Sri Lankan school students, from primary foundations to Advanced Level Combined Mathematics. Develop conceptual understanding, logical reasoning and independent problem-solving abilities through meaningful learning.'}</p><div className="mt-8 flex flex-wrap gap-3"><a href="#math-programmes" className="inline-flex min-h-12 items-center justify-center gap-3 rounded-lg bg-amber-500 px-5 py-3 text-sm font-bold text-navy-dark transition hover:-translate-y-0.5 hover:brightness-110">{si ? 'ගණිත වැඩසටහන් බලන්න' : 'Explore Mathematics Programmes'} <Arrow /></a><AppLink to="/contact" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/25 px-5 py-3 text-sm font-semibold text-white transition hover:border-[#40E0D0]/60 hover:bg-white/[0.06]">{si ? 'පන්ති සඳහා සම්බන්ධ වන්න' : 'Contact for Classes'}</AppLink></div></div>
+        <MathematicsHeroVisual language={language} />
       </div>
     </section>
 
     <section id="math-programmes" className="scroll-mt-20 bg-[#f5f7fa] py-12 sm:py-16 lg:py-20">
-      <div className={wrap}><div className="max-w-3xl"><SectionEyebrow icon="math">THREE LEARNING PROGRAMMES</SectionEyebrow><h2 className="mt-4 font-serif text-3xl leading-tight text-navy sm:text-4xl">A clear path for every stage.</h2><p className="mt-4 leading-7 text-slate-600">Choose a programme shaped around the student’s current level, learning goals and next steps.</p></div>
+      <div className={wrap}><div className="max-w-3xl"><SectionEyebrow icon="math">{si ? 'ඉගෙනුම් වැඩසටහන් තුනක්' : 'THREE LEARNING PROGRAMMES'}</SectionEyebrow><h2 className="mt-4 font-serif text-3xl leading-tight text-navy sm:text-4xl">{si ? 'සෑම අදියරකටම පැහැදිලි මඟක්.' : 'A clear path for every stage.'}</h2><p className="mt-4 leading-7 text-slate-600">{si ? 'සිසුවාගේ වත්මන් මට්ටම, ඉගෙනුම් ඉලක්ක සහ ඉදිරි පියවර අනුව සකස් කළ වැඩසටහනක් තෝරන්න.' : 'Choose a programme shaped around the student’s current level, learning goals and next steps.'}</p></div>
         <div className="mt-8 grid items-stretch gap-5 lg:grid-cols-3">
-          {mathProgrammeRoutes.map((route, index) => { const programme = courseDetails[route]; const visual = mathProgrammeVisuals[index]; return <article key={route} className={`flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-xl sm:p-6 ${index === 2 ? 'lg:border-navy/20' : ''}`}>
+          {mathProgrammeRoutes.map((route, index) => { const programme = si ? localizedProgrammes[index] : courseDetails[route]; const visual = si ? { ...mathProgrammeVisuals[index], label: ['මූලික කරුණු ගොඩනඟන්න', 'අරමුණින් සූදානම් වන්න', 'ශුද්ධ + ව්‍යවහාරික'][index] } : mathProgrammeVisuals[index]; return <article key={route} className={`flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-xl sm:p-6 ${index === 2 ? 'lg:border-navy/20' : ''}`}>
             <MathProgrammeVisual {...visual} /><p className="mt-5 text-[0.65rem] font-bold tracking-[0.16em] text-[#1769ff]">{programme.label}</p><h3 className="mt-2 font-serif text-2xl leading-snug text-navy">{programme.title}</h3><p className="mt-2 text-sm font-medium text-slate-500">{programme.target || mathAudiences[index]}</p><p className="mt-4 flex-1 leading-7 text-slate-600">{programme.intro}</p>
             <ul className="mt-5 space-y-2 border-t border-slate-100 pt-5 text-sm text-slate-600">{programme.features.slice(0, 3).map(objective => <li key={objective} className="flex gap-2.5"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-[#1769ff]" aria-hidden="true" />{objective}</li>)}</ul>
-            <AppLink to={route} className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-navy px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#1769ff]">{index === 0 ? 'Explore Grades 1–9' : index === 1 ? 'Explore O/L Mathematics' : 'Explore A/L Combined Mathematics'} <Arrow diagonal /></AppLink>
+            <AppLink to={route} className="mt-6 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-navy px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#1769ff]">{si ? ['1–9 ශ්‍රේණි බලන්න', 'සාමාන්‍ය පෙළ ගණිතය බලන්න', 'උසස් පෙළ සංයුක්ත ගණිතය බලන්න'][index] : index === 0 ? 'Explore Grades 1–9' : index === 1 ? 'Explore O/L Mathematics' : 'Explore A/L Combined Mathematics'} <Arrow diagonal /></AppLink>
           </article>})}
         </div>
       </div>
     </section>
 
     <section className="bg-white py-12 sm:py-16 lg:py-20">
-      <div className={wrap}><div className="grid gap-8 lg:grid-cols-[.8fr_1.2fr] lg:gap-14"><div><SectionEyebrow icon="math">BEYOND EXAMINATIONS</SectionEyebrow><h2 className="mt-4 font-serif text-3xl leading-tight text-navy sm:text-4xl">Mathematics is more than finding the right answer.</h2><p className="mt-4 leading-7 text-slate-600">True mathematical learning is about understanding why something works, exploring different possibilities and solving unfamiliar problems independently.</p><p className="mt-5 border-l-2 border-[#40E0D0] pl-4 font-serif text-xl leading-relaxed text-navy">Not just students who solve mathematical problems, but independent thinkers who understand why their solutions work.</p></div><div className="grid gap-3 sm:grid-cols-2">{mathAbilities.map(([icon, title, copy]) => <article key={title} className="flex gap-4 rounded-xl border border-slate-200 bg-[#f8fafc] p-4"><span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#40E0D0]/15 text-navy"><MathAbilityIcon type={icon} /></span><div><h3 className="font-semibold text-navy">{title}</h3><p className="mt-1 text-sm leading-6 text-slate-600">{copy}</p></div></article>)}</div></div></div>
+      <div className={wrap}><div className="grid gap-8 lg:grid-cols-[.8fr_1.2fr] lg:gap-14"><div><SectionEyebrow icon="math">{si ? 'විභාගවලින් ඔබ්බට' : 'BEYOND EXAMINATIONS'}</SectionEyebrow><h2 className="mt-4 font-serif text-3xl leading-tight text-navy sm:text-4xl">{si ? 'ගණිතය යනු නිවැරදි පිළිතුර සොයාගැනීමට වඩා වැඩි දෙයකි.' : 'Mathematics is more than finding the right answer.'}</h2><p className="mt-4 leading-7 text-slate-600">{si ? 'සැබෑ ගණිත ඉගෙනුම යනු යමක් ක්‍රියාකරන්නේ ඇයි දැයි අවබෝධ කරගැනීම, විවිධ හැකියාවන් සොයාබැලීම සහ නුහුරු ගැටලු ස්වාධීනව විසඳීමයි.' : 'True mathematical learning is about understanding why something works, exploring different possibilities and solving unfamiliar problems independently.'}</p><p className="mt-5 border-l-2 border-[#40E0D0] pl-4 font-serif text-xl leading-relaxed text-navy">{si ? 'ගණිත ගැටලු විසඳන සිසුන් පමණක් නොව, තම විසඳුම් නිවැරදි වන්නේ ඇයි දැයි දන්නා ස්වාධීන චින්තකයන් බිහිකරමු.' : 'Not just students who solve mathematical problems, but independent thinkers who understand why their solutions work.'}</p></div><div className="grid gap-3 sm:grid-cols-2">{mathAbilities.map(([icon, title, copy], index) => <article key={title} className="flex gap-4 rounded-xl border border-slate-200 bg-[#f8fafc] p-4"><span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#40E0D0]/15 text-navy"><MathAbilityIcon type={icon} /></span><div><h3 className="font-semibold text-navy">{si ? localizedAbilities[index][1] : title}</h3><p className="mt-1 text-sm leading-6 text-slate-600">{si ? localizedAbilities[index][2] : copy}</p></div></article>)}</div></div></div>
     </section>
 
-    <section className="bg-navy py-12 text-white sm:py-16 lg:py-20"><div className={wrap}><div className="max-w-3xl"><SectionEyebrow icon="math">OUR LEARNING APPROACH</SectionEyebrow><h2 className="mt-4 font-serif text-3xl leading-tight sm:text-4xl">Understand. Practise. Think. Improve.</h2><p className="mt-4 leading-7 text-slate-300">A steady learning cycle turns clear concepts into independent, confident problem-solving.</p></div><ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{mathLearningStages.map(([title, copy], index) => <li key={title} className="rounded-xl border border-white/10 bg-white/[0.04] p-5"><span className="grid size-9 place-items-center rounded-full bg-[#40E0D0]/15 text-sm font-bold text-[#b7fbf4]">0{index + 1}</span><h3 className="mt-4 text-sm font-bold tracking-[0.12em]">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-300">{copy}</p></li>)}</ol></div></section>
+    <section className="bg-navy py-12 text-white sm:py-16 lg:py-20"><div className={wrap}><div className="max-w-3xl"><SectionEyebrow icon="math">{si ? 'අපගේ ඉගෙනුම් ක්‍රමය' : 'OUR LEARNING APPROACH'}</SectionEyebrow><h2 className="mt-4 font-serif text-3xl leading-tight sm:text-4xl">{si ? 'අවබෝධ කරගන්න. පුහුණු වන්න. සිතන්න. දියුණු වන්න.' : 'Understand. Practise. Think. Improve.'}</h2><p className="mt-4 leading-7 text-slate-300">{si ? 'ක්‍රමානුකූල ඉගෙනුම් චක්‍රයක් පැහැදිලි සංකල්ප ස්වාධීන සහ විශ්වාසවන්ත ගැටලු විසඳීමේ හැකියාවක් බවට පත් කරයි.' : 'A steady learning cycle turns clear concepts into independent, confident problem-solving.'}</p></div><ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{mathLearningStages.map(([title, copy], index) => <li key={title} className="rounded-xl border border-white/10 bg-white/[0.04] p-5"><span className="grid size-9 place-items-center rounded-full bg-[#40E0D0]/15 text-sm font-bold text-[#b7fbf4]">0{index + 1}</span><h3 className="mt-4 text-sm font-bold tracking-[0.12em]">{si ? localizedStages[index][0] : title}</h3><p className="mt-2 text-sm leading-6 text-slate-300">{si ? localizedStages[index][1] : copy}</p></li>)}</ol></div></section>
 
-    <section className="bg-[#f5f7fa] py-12 sm:py-16"><div className={`${wrap} flex flex-col gap-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 lg:flex-row lg:items-center lg:justify-between`}><div className="max-w-3xl"><SectionEyebrow icon="math">YOUR INSTRUCTOR</SectionEyebrow><h2 className="mt-3 font-serif text-2xl text-navy sm:text-3xl">A science and engineering perspective on learning.</h2><p className="mt-3 leading-7 text-slate-600">W.M.H.S. Wickramarathana holds a B.Sc. in Physical Science from the University of Ruhuna. His background in science, engineering and software informs a practical, structured approach to teaching.</p></div><AppLink to="/about" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-navy/20 px-5 py-3 text-sm font-semibold text-navy transition hover:border-navy hover:bg-navy hover:text-white">About the Instructor <Arrow diagonal /></AppLink></div></section>
+    <section className="bg-[#f5f7fa] py-12 sm:py-16"><div className={`${wrap} flex flex-col gap-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 lg:flex-row lg:items-center lg:justify-between`}><div className="max-w-3xl"><SectionEyebrow icon="math">{si ? 'ඔබේ ගුරුවරයා' : 'YOUR INSTRUCTOR'}</SectionEyebrow><h2 className="mt-3 font-serif text-2xl text-navy sm:text-3xl">{si ? 'විද්‍යා සහ ඉංජිනේරු දෘෂ්ටිකෝණයකින් ඉගෙනුම.' : 'A science and engineering perspective on learning.'}</h2><p className="mt-3 leading-7 text-slate-600">{si ? 'ඩබ්ලිව්.එම්.එච්.එස්. වික්‍රමරත්න මහතා රුහුණු විශ්වවිද්‍යාලයෙන් භෞතික විද්‍යාව පිළිබඳ විද්‍යා ප්‍රථම උපාධියක් ලබා ඇත. විද්‍යාව, ඉංජිනේරු සහ මෘදුකාංග පිළිබඳ ඔහුගේ පසුබිම ඉගැන්වීමට ප්‍රායෝගික සහ ක්‍රමානුකූල ප්‍රවේශයක් ලබාදෙයි.' : 'W.M.H.S. Wickramarathana holds a B.Sc. in Physical Science from the University of Ruhuna. His background in science, engineering and software informs a practical, structured approach to teaching.'}</p></div><AppLink to="/about" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-navy/20 px-5 py-3 text-sm font-semibold text-navy transition hover:border-navy hover:bg-navy hover:text-white">{si ? 'ගුරුවරයා ගැන' : 'About the Instructor'} <Arrow diagonal /></AppLink></div></section>
 
-    <section className="bg-navy-dark py-12 text-white sm:py-16"><div className={`${wrap} flex flex-col items-start justify-between gap-6 rounded-2xl border border-white/10 bg-white/[0.035] p-6 sm:p-8 lg:flex-row lg:items-center lg:p-10`}><div><p className="text-xs font-bold tracking-[0.2em] text-[#b7fbf4]">LEARN WITH CLARITY. THINK BEYOND.</p><h2 className="mt-3 max-w-3xl font-serif text-3xl leading-tight sm:text-4xl">Your journey towards mathematical confidence starts here.</h2><p className="mt-3 max-w-3xl leading-7 text-slate-300">Whether you are building your first mathematical foundations, preparing for O/L examinations or mastering Advanced Level Combined Mathematics, take the next step towards understanding mathematics with confidence.</p></div><AppLink to="/contact" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-3 rounded-lg bg-amber-500 px-5 py-3 text-sm font-bold text-navy-dark transition hover:-translate-y-0.5 hover:brightness-110">Contact for Mathematics Classes <Arrow /></AppLink></div></section>
+    <section className="bg-navy-dark py-12 text-white sm:py-16"><div className={`${wrap} flex flex-col items-start justify-between gap-6 rounded-2xl border border-white/10 bg-white/[0.035] p-6 sm:p-8 lg:flex-row lg:items-center lg:p-10`}><div><p className="text-xs font-bold tracking-[0.2em] text-[#b7fbf4]">{si ? 'පැහැදිලිව ඉගෙන ගන්න. සීමාවෙන් ඔබ්බට සිතන්න.' : 'LEARN WITH CLARITY. THINK BEYOND.'}</p><h2 className="mt-3 max-w-3xl font-serif text-3xl leading-tight sm:text-4xl">{si ? 'ගණිතය පිළිබඳ විශ්වාසයෙන් යන ඔබේ ගමන මෙතැනින් ඇරඹේ.' : 'Your journey towards mathematical confidence starts here.'}</h2><p className="mt-3 max-w-3xl leading-7 text-slate-300">{si ? 'ඔබේ පළමු ගණිත පදනම ගොඩනඟනවාද, සාමාන්‍ය පෙළට සූදානම් වෙනවාද, නැතහොත් උසස් පෙළ සංයුක්ත ගණිතය ප්‍රගුණ කරනවාද—විශ්වාසයෙන් ගණිතය අවබෝධ කරගැනීමට ඊළඟ පියවර ගන්න.' : 'Whether you are building your first mathematical foundations, preparing for O/L examinations or mastering Advanced Level Combined Mathematics, take the next step towards understanding mathematics with confidence.'}</p></div><AppLink to="/contact" className="inline-flex min-h-12 shrink-0 items-center justify-center gap-3 rounded-lg bg-amber-500 px-5 py-3 text-sm font-bold text-navy-dark transition hover:-translate-y-0.5 hover:brightness-110">{si ? 'ගණිත පන්ති සඳහා අමතන්න' : 'Contact for Mathematics Classes'} <Arrow /></AppLink></div></section>
   </>
 }
 
@@ -776,19 +823,58 @@ courseDetails['/mathematics/grades-1-9'] = courseDetails['/mathematics/grade-1-9
 courseDetails['/mathematics/ordinary-level'] = courseDetails['/mathematics/ol']
 courseDetails['/mathematics/advanced-level'] = courseDetails['/mathematics/al-combined']
 
-function CoursePage({ course }) {
+const sinhalaCourseDetails = {
+  grade: {
+    label: '1–9 ශ්‍රේණි', title: 'ගණිතයේ ශක්තිමත් පදනමක් ගොඩනඟමු.',
+    intro: 'ශ්‍රී ලංකාවේ 1–9 ශ්‍රේණි සිසුන් සඳහා පාසල් වාර පරීක්ෂණ සහ වාර්ෂික විභාග සඳහා සූදානම් කරමින් ශක්තිමත් ගණිත පදනමක් ගොඩනඟන සහායක ඉගෙනුම් වැඩසටහනකි.',
+    mission: 'අපගේ අරමුණ ලකුණු වැඩි කිරීම පමණක් නොවේ. ගණිතය පිළිබඳ සැබෑ උනන්දුවක් ඇති කරමින්, නව සංකල්ප සතුටින් සොයාගෙන අවබෝධ කරගන්නා විශ්වාසවන්ත සිසුන් බිහිකිරීමයි.',
+    target: '1–9 ශ්‍රේණිවල ශ්‍රී ලාංකික පාසල් සිසුන්', examPrep: 'ඉලක්කගත පුනරීක්ෂණ සහ අභ්‍යාස සමඟ පාසල් වාර පරීක්ෂණ සහ වාර්ෂික විභාග සඳහා සූදානම.',
+    features: ['එක් එක් සිසුවාගේ වේගයට ගැළපෙන පුද්ගලික අවධානය, අඛණ්ඩ පුහුණුව සහ මඟපෙන්වීම.', 'ශක්තිමත් ගණිත පදනමක් ගොඩනඟා අත්‍යවශ්‍ය සංකල්ප පැහැදිලිව අවබෝධ කරගැනීම.', 'කුතුහලය, ස්වාධීන චින්තනය සහ ගණිතය ඉගෙනීමට සැබෑ කැමැත්ත වර්ධනය කිරීම.', 'ඉලක්කගත පුනරීක්ෂණ සහ අභ්‍යාස සමඟ පාසල් වාර පරීක්ෂණ සහ වාර්ෂික විභාග සඳහා සැලසුම් සහගත සූදානම.', 'නිවැරදි ගණනය, තාර්කික චින්තනය සහ ගණිතය පිළිබඳ විශ්වාසය වර්ධනය කිරීම.', 'මඟපෙන්වූ අභ්‍යාස හරහා ගැටලු විසඳීම සහ ප්‍රායෝගික ගණිතය පුහුණු කිරීම.'],
+    approachTitle: 'පැහැදිලි සංකල්ප. අඛණ්ඩ පුහුණුව.', approach: 'නව අදහස් සිසුන් දැනටමත් දන්නා දේ සමඟ සම්බන්ධ කරමින් පාඩම් ඉදිරිපත් කරයි. පුද්ගලික මඟපෙන්වීම සහ අඛණ්ඩ පුහුණුව මඟින් සෑම සිසුවෙකුටම තමන්ගේ පහසු වේගයෙන් ඉදිරියට යා හැකිය.',
+    goal: 'අපගේ අරමුණ හොඳ ලකුණු ලබාදීම පමණක් නොව, ගණිතය ප්‍රිය කරන විශ්වාසවන්ත ඉගෙනුම්කරුවන් බිහිකිරීමයි.', benefits: ['එක් එක් සිසුවාගේ ඉගෙනුම් වේගයට ගැළපෙන පුද්ගලික අවධානය.', 'ශක්තිමත් ගණිත පදනමක් සහ නිවැරදි ගණනය කිරීමේ හැකියාව.', 'කුතුහලය, විශ්වාසය සහ ස්වාධීන චින්තනය වර්ධනය කිරීම.'],
+  },
+  ol: {
+    label: 'අ.පො.ස. සාමාන්‍ය පෙළ', title: 'සංකල්ප ප්‍රගුණ කරන්න. සාමාන්‍ය පෙළ විශිෂ්ට ලෙස සමත් වන්න.',
+    intro: 'පාසල් වාර පරීක්ෂණ විෂය නිර්දේශ ආවරණය කරමින්, විභාග කුසලතා ශක්තිමත් කර අ.පො.ස. සාමාන්‍ය පෙළ විභාගයේ හොඳ ප්‍රතිඵල සඳහා සූදානම් කරන ගණිත ඉගෙනුම් වැඩසටහනකි.',
+    mission: 'විභාග සාර්ථකත්වයට අමතරව, තාර්කික සහ විවේචනාත්මක චින්තන හැකියාවන් වර්ධනය කරමින් අනාගත උසස් පෙළ අධ්‍යයනය සඳහා ශක්තිමත් බුද්ධිමය පදනමක් ගොඩනැඟීම අපගේ අරමුණයි.',
+    target: 'අ.පො.ස. සාමාන්‍ය පෙළ ගණිතය සහ ඉදිරි උසස් පෙළ අධ්‍යයනය සඳහා සූදානම් වන සිසුන්', examPrep: 'පාසල් වාර පරීක්ෂණ විෂය නිර්දේශ, සාමාන්‍ය පෙළ විභාග කුසලතා සහ පසුගිය ප්‍රශ්න පත්‍ර සාකච්ඡා වැඩසටහන.',
+    features: ['පැහැදිලි විස්තර සහ ක්‍රමානුකූල පුහුණුව සමඟ පාසල් වාර පරීක්ෂණ විෂය නිර්දේශ ආවරණය කිරීම.', 'සූත්‍ර සහ ක්‍රියාපටිපාටි කටපාඩම් කිරීම වෙනුවට ගණිත සංකල්ප ගැඹුරින් අවබෝධ කරගැනීම.', 'පසුගිය ප්‍රශ්න පත්‍ර සාකච්ඡා වැඩසටහනට සහභාගී වී ප්‍රශ්න සහ පියවරෙන් පියවර විසඳුම් තේරුම් ගැනීම.', 'අනාගත උසස් පෙළ විෂය ධාරා සඳහා ශක්තිමත් පදනමක් ගොඩනඟන තාර්කික චින්තනය, විවේචනාත්මක චින්තනය සහ ගැටලු විසඳීමේ හැකියාව වර්ධනය කිරීම.'],
+    approachTitle: 'පැහැදිලි පියවර. අර්ථවත් පුහුණුව.', approach: 'සංකල්ප මත පදනම් වූ ඉගැන්වීම, මඟපෙන්වූ ප්‍රශ්න පුහුණුව, පසුගිය ප්‍රශ්න පත්‍ර සාකච්ඡා සහ ස්වාධීන ගැටලු විසඳීම මෙයට ඇතුළත් වේ. නුහුරු ප්‍රශ්න තේරුම් ගෙන, සුදුසු ක්‍රම තෝරාගෙන, විභාගවලදී සහ ඉන් ඔබ්බට විශ්වාසයෙන් දැනුම යෙදවීමට සිසුන් පුරුදු වේ.',
+    goal: 'අපගේ අරමුණ සාමාන්‍ය පෙළ සමත් වීම පමණක් නොව, ශක්තිමත් අධ්‍යාපනික අනාගතයකට සිසුන් සූදානම් කිරීමයි.', benefits: ['කටපාඩම් කළ ක්‍රියාපටිපාටි වෙනුවට සංකල්ප පිළිබඳ පැහැදිලි අවබෝධය.', 'පියවරෙන් පියවර පසුගිය ප්‍රශ්න පත්‍ර සාකච්ඡා සමඟ ක්‍රමානුකූල පුහුණුව.', 'ඉදිරි උසස් පෙළ අධ්‍යයනය සඳහා ශක්තිමත් චින්තන පදනමක්.'],
+  },
+  al: {
+    label: 'අ.පො.ස. උසස් පෙළ', title: 'ගැඹුරින් සිතන්න. ගණිතය ප්‍රගුණ කරන්න. A/B ඉලක්ක කරගන්න.',
+    intro: 'ශුද්ධ ගණිතය සහ ව්‍යවහාරික ගණිතය යන දෙකම පිළිබඳ ශක්තිමත් අවබෝධයක් වර්ධනය කරන අ.පො.ස. උසස් පෙළ සංයුක්ත ගණිත ඉගෙනුම් වැඩසටහනකි.',
+    mission: 'අපගේ ඉගැන්වීම විභාග සූදානමට පමණක් සීමා නොවේ. ගණිත න්‍යායන් අවබෝධ කරගැනීමට, ඒවායේ ප්‍රායෝගික භාවිතයන් සොයාබැලීමට සහ අභියෝගාත්මක නුහුරු ගැටලු විසඳීමට අවශ්‍ය ස්වාධීන චින්තනය වර්ධනය කිරීමට සිසුන්ට මඟපෙන්වයි. ක්‍රමානුකූල ඉගෙනුම, ඉලක්කගත පුහුණුව සහ කැපවූ විභාග සූදානම සමඟ A/B ප්‍රතිඵල කරා යාමට සිසුන් දිරිමත් කරයි.',
+    target: 'අ.පො.ස. උසස් පෙළ සංයුක්ත ගණිතය සඳහා සූදානම් වන සිසුන්', examPrep: 'නිබන්ධන, පසුගිය ප්‍රශ්න පත්‍ර සාකච්ඡා සහ ක්‍රමානුකූල පුනරීක්ෂණ මඟින් ඉලක්කගත උසස් පෙළ විභාග සූදානම.',
+    features: ['ගණිත න්‍යායන්, මූලධර්ම, සාධන සහ තාර්කික චින්තනය ගැඹුරින් අවබෝධ කරගෙන ශුද්ධ ගණිතය ප්‍රගුණ කිරීම.', 'චලිතය, බල සහ සැබෑ ලෝක පද්ධති සම්බන්ධ ප්‍රායෝගික ගැටලු විසඳීමට ගණිත සංකල්ප භාවිතා කරන ආකාරය ව්‍යවහාරික ගණිතයෙන් අවබෝධ කරගැනීම.', 'කටපාඩම් කළ ක්‍රම මත රඳා නොසිට ස්වාධීන චින්තනය, විශ්ලේෂණාත්මක තර්කනය සහ උසස් ගැටලු විසඳීමේ කුසලතා වර්ධනය කිරීම.', 'තෝරාගත් නිබන්ධන, අභියෝගාත්මක ප්‍රශ්න, පසුගිය ප්‍රශ්න පත්‍ර සාකච්ඡා සහ ක්‍රමානුකූල පුනරීක්ෂණ මඟින් ගණිත විශ්වාසය ශක්තිමත් කිරීම.'],
+    approachTitle: 'න්‍යාය අවබෝධ කරගන්න. යෙදීම් සොයාබලන්න. ස්වාධීනව සිතන්න.', approach: ['ශුද්ධ ගණිතය වියුක්ත චින්තනය, තාර්කික තර්කනය සහ ගණිත සාධන හරහා න්‍යායාත්මක පදනම ගොඩනඟයි. ව්‍යවහාරික ගණිතය යාන්ත්‍ර විද්‍යාව සහ ගණිත ආකෘතිකරණය හරහා මෙම සංකල්ප ප්‍රායෝගික අවස්ථා සමඟ සම්බන්ධ කරයි.', 'අපගේ ඉගෙනුම් ක්‍රමය මෙම දෙපැත්තම එකට ගෙන, ගණිත න්‍යායේ අලංකාරය සහ එහි ප්‍රායෝගික භාවිතයේ බලය අගය කිරීමට සිසුන් දිරිමත් කරයි.'],
+    goal: 'න්‍යායාත්මක සහ ප්‍රායෝගික ගණිතය පිළිබඳ සැබෑ උනන්දුවක් ඇති ස්වාධීන චින්තකයන් බිහිකරමින් A/B ප්‍රතිඵල කරා සිසුන්ට මඟපෙන්වීම අපගේ අරමුණයි.', benefits: ['ශුද්ධ සහ ව්‍යවහාරික ගණිතය එකිනෙකට සම්බන්ධව අවබෝධ කරගැනීම.', 'නුහුරු ගැටලු සඳහා ස්වාධීන විශ්ලේෂණාත්මක චින්තනය.', 'A/B ප්‍රතිඵල කරා පැහැදිලි සූදානම් වීමේ මාර්ගයක්.'],
+    pureApplied: [
+      { title: 'ශුද්ධ ගණිතය', intro: 'වියුක්ත සංකල්ප, සාධන සහ තාර්කික තර්කනය හරහා න්‍යායාත්මක අවබෝධය ගොඩනඟන්න.', topics: ['ගණිත න්‍යායන් සහ මූලධර්ම', 'වීජ ගණිතය සහ ශ්‍රිත', 'කලනය', 'ගණිත සාධන', 'වියුක්ත චින්තනය සහ තාර්කික තර්කනය'], visual: 'al', tone: 'bg-[#e9f3f8] text-navy' },
+      { title: 'ව්‍යවහාරික ගණිතය', intro: 'ගණිත අදහස් ප්‍රායෝගික පද්ධති, චලිතය සහ සැබෑ ලෝක අවස්ථා සමඟ සම්බන්ධ කරන්න.', topics: ['යාන්ත්‍ර විද්‍යාව', 'චාලක විද්‍යාව', 'ගති විද්‍යාව', 'බල සහ චලිතය', 'ගණිත ආකෘතිකරණය සහ යෙදීම්'], visual: 'ol', tone: 'bg-[#edf3ff] text-blue-800' },
+    ],
+  },
+}
+
+function CoursePage({ course, language = 'en', route }) {
+  if (language === 'si') {
+    const key = route.includes('grade') ? 'grade' : route.includes('ordinary') || route.endsWith('/ol') ? 'ol' : 'al'
+    course = { ...course, ...sinhalaCourseDetails[key] }
+  }
+  const sinhala = language === 'si'
   return <>
     <PageIntro eyebrow={course.label} title={course.title} copy={course.intro} />
     <section className="bg-white py-7 sm:py-8"><div className={`${wrap} flex flex-wrap gap-3`}>
-      {course.target && <p className="rounded-full border border-[#40E0D0]/35 bg-[#40E0D0]/10 px-4 py-2 text-sm font-semibold text-navy"><span className="mr-2 text-xs uppercase tracking-wider text-slate-500">For</span>{course.target}</p>}
-      {course.examPrep && <p className="rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-slate-700"><span className="mr-2 text-xs font-bold uppercase tracking-wider text-blue-700">Exam preparation</span>{course.examPrep}</p>}
+      {course.target && <p className="rounded-full border border-[#40E0D0]/35 bg-[#40E0D0]/10 px-4 py-2 text-sm font-semibold text-navy"><span className="mr-2 text-xs uppercase tracking-wider text-slate-500">{language === 'si' ? 'සඳහා' : 'For'}</span>{course.target}</p>}
+      {course.examPrep && <p className="rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm text-slate-700"><span className="mr-2 text-xs font-bold uppercase tracking-wider text-blue-700">{language === 'si' ? 'විභාග සූදානම' : 'Exam preparation'}</span>{course.examPrep}</p>}
     </div></section>
     <section className="bg-white pb-12 lg:pb-16"><div className={`${wrap} grid gap-8 lg:grid-cols-[1fr_.8fr]`}>
       {course.mission && <p className="rounded-2xl border border-[#40E0D0]/25 bg-[#40E0D0]/[0.07] p-6 leading-7 text-slate-700 sm:p-8 lg:col-span-2">{course.mission}</p>}
-      {course.pureApplied && <div className="lg:col-span-2"><div className="mb-5 max-w-3xl"><SectionEyebrow icon="math">PURE MATHEMATICS + APPLIED MATHEMATICS</SectionEyebrow><h2 className="mt-3 font-serif text-3xl text-navy">Two perspectives. One connected subject.</h2><p className="mt-3 leading-7 text-slate-600">Pure Mathematics builds theoretical understanding; Applied Mathematics connects mathematical ideas to practical systems and real-world situations.</p></div><div className="grid gap-5 md:grid-cols-2">{course.pureApplied.map(area => <article key={area.title} className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"><MathProgrammeVisual type={area.visual} label={area.title.toUpperCase()} tone={area.tone} /><h3 className="mt-5 font-serif text-2xl text-navy">{area.title}</h3><p className="mt-2 leading-7 text-slate-600">{area.intro}</p><ul className="mt-4 grid gap-x-5 gap-y-2 sm:grid-cols-2">{area.topics.map(topic => <li key={topic} className="flex gap-2 text-sm leading-6 text-slate-600"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-[#1769ff]" aria-hidden="true" />{topic}</li>)}</ul></article>)}</div></div>}
-      <div><h2 className="font-serif text-3xl text-navy">What You’ll Work On</h2><ul className="mt-6 space-y-3">{course.features.map((feature, index) => <li key={feature} className="flex gap-4 rounded-xl border border-slate-200 bg-white p-5"><span className="grid size-9 shrink-0 place-items-center rounded-full bg-blue-50 text-sm font-bold text-[#1769ff]">0{index + 1}</span><span className="pt-1 leading-7 text-slate-700">{feature}</span></li>)}</ul></div>
-      <aside className="h-fit rounded-2xl bg-[#f5f7fa] p-7 sm:p-9"><p className="text-xs font-bold tracking-[0.18em] text-[#1769ff]">LEARNING APPROACH</p><h2 className="mt-4 font-serif text-2xl text-navy">{course.approachTitle || 'Clear steps, meaningful practice'}</h2>{(Array.isArray(course.approach) ? course.approach : [course.approach]).map(paragraph => <p key={paragraph} className="mt-4 leading-7 text-slate-600">{paragraph}</p>)}{course.goal && <p className="mt-5 rounded-xl border border-[#40E0D0]/25 bg-[#40E0D0]/[0.07] p-4 font-semibold leading-7 text-navy">{course.goal}</p>}<AppLink to="/contact" className="mt-7 inline-flex rounded-lg bg-amber-500 px-5 py-3 font-semibold text-white transition hover:bg-[#061a33]">Contact for classes <Arrow /></AppLink></aside>
-      {course.benefits && <div className="rounded-2xl border border-slate-200 bg-[#f8fafc] p-6 sm:p-8 lg:col-span-2"><h2 className="font-serif text-2xl text-navy">Benefits of the programme</h2><ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{course.benefits.map(benefit => <li key={benefit} className="flex gap-2.5 leading-6 text-slate-600"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-[#40E0D0]" aria-hidden="true" />{benefit}</li>)}</ul></div>}
+      {course.pureApplied && <div className="lg:col-span-2"><div className="mb-5 max-w-3xl"><SectionEyebrow icon="math">{sinhala ? 'ශුද්ධ ගණිතය + ව්‍යවහාරික ගණිතය' : 'PURE MATHEMATICS + APPLIED MATHEMATICS'}</SectionEyebrow><h2 className="mt-3 font-serif text-3xl text-navy">{sinhala ? 'දෘෂ්ටිකෝණ දෙකක්. එකිනෙකට සම්බන්ධ විෂයක්.' : 'Two perspectives. One connected subject.'}</h2><p className="mt-3 leading-7 text-slate-600">{sinhala ? 'ශුද්ධ ගණිතය න්‍යායාත්මක අවබෝධය ගොඩනඟයි; ව්‍යවහාරික ගණිතය ගණිත අදහස් ප්‍රායෝගික පද්ධති සහ සැබෑ ලෝක අවස්ථා සමඟ සම්බන්ධ කරයි.' : 'Pure Mathematics builds theoretical understanding; Applied Mathematics connects mathematical ideas to practical systems and real-world situations.'}</p></div><div className="grid gap-5 md:grid-cols-2">{course.pureApplied.map(area => <article key={area.title} className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6"><MathProgrammeVisual type={area.visual} label={area.title.toUpperCase()} tone={area.tone} /><h3 className="mt-5 font-serif text-2xl text-navy">{area.title}</h3><p className="mt-2 leading-7 text-slate-600">{area.intro}</p><ul className="mt-4 grid gap-x-5 gap-y-2 sm:grid-cols-2">{area.topics.map(topic => <li key={topic} className="flex gap-2 text-sm leading-6 text-slate-600"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-[#1769ff]" aria-hidden="true" />{topic}</li>)}</ul></article>)}</div></div>}
+      <div><h2 className="font-serif text-3xl text-navy">{language === 'si' ? 'ඉගෙනුමේදී අවධානය යොමු කරන කරුණු' : 'What You’ll Work On'}</h2><ul className="mt-6 space-y-3">{course.features.map((feature, index) => <li key={feature} className="flex gap-4 rounded-xl border border-slate-200 bg-white p-5"><span className="grid size-9 shrink-0 place-items-center rounded-full bg-blue-50 text-sm font-bold text-[#1769ff]">0{index + 1}</span><span className="pt-1 leading-7 text-slate-700">{feature}</span></li>)}</ul></div>
+      <aside className="h-fit rounded-2xl bg-[#f5f7fa] p-7 sm:p-9"><p className="text-xs font-bold tracking-[0.18em] text-[#1769ff]">{language === 'si' ? 'ඉගෙනුම් ක්‍රමය' : 'LEARNING APPROACH'}</p><h2 className="mt-4 font-serif text-2xl text-navy">{course.approachTitle || (language === 'si' ? 'පැහැදිලි පියවර. අර්ථවත් පුහුණුව.' : 'Clear steps, meaningful practice')}</h2>{(Array.isArray(course.approach) ? course.approach : [course.approach]).map(paragraph => <p key={paragraph} className="mt-4 leading-7 text-slate-600">{paragraph}</p>)}{course.goal && <p className="mt-5 rounded-xl border border-[#40E0D0]/25 bg-[#40E0D0]/[0.07] p-4 font-semibold leading-7 text-navy">{course.goal}</p>}<AppLink to="/contact" className="mt-7 inline-flex rounded-lg bg-amber-500 px-5 py-3 font-semibold text-white transition hover:bg-[#061a33]">{language === 'si' ? 'පන්ති සඳහා විමසන්න' : 'Contact for classes'} <Arrow /></AppLink></aside>
+      {course.benefits && <div className="rounded-2xl border border-slate-200 bg-[#f8fafc] p-6 sm:p-8 lg:col-span-2"><h2 className="font-serif text-2xl text-navy">{language === 'si' ? 'වැඩසටහනේ ප්‍රතිලාභ' : 'Benefits of the programme'}</h2><ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{course.benefits.map(benefit => <li key={benefit} className="flex gap-2.5 leading-6 text-slate-600"><span className="mt-2 size-1.5 shrink-0 rounded-full bg-[#40E0D0]" aria-hidden="true" />{benefit}</li>)}</ul></div>}
     </div></section>
   </>
 }
@@ -837,15 +923,22 @@ const chessThinkingSkills = [
   ['solve', 'Problem-Solving', 'Approach unfamiliar challenges with structured, flexible thinking.'],
 ]
 
-function ChessPage() {
-  const practiceCycle = ['Understand chess concepts', 'Practise with guided exercises', 'Solve puzzles independently', 'Play practical games', 'Analyse mistakes and improve']
+function ChessPage({ language = 'en' }) {
+  const si = language === 'si'
+  const practiceCycle = si ? ['චෙස් සංකල්ප තේරුම් ගන්න', 'මඟපෙන්වීම සමඟ පුහුණු වන්න', 'ස්වාධීනව ප්‍රහේලිකා විසඳන්න', 'ප්‍රායෝගික ක්‍රීඩා කරන්න', 'දෝෂ විශ්ලේෂණය කර දියුණු වන්න'] : ['Understand chess concepts', 'Practise with guided exercises', 'Solve puzzles independently', 'Play practical games', 'Analyse mistakes and improve']
+  if (si) return <>
+    <section className="bg-navy-dark py-14 text-white sm:py-20"><div className={wrap}><SectionEyebrow icon="chess">චෙස් පුහුණුව</SectionEyebrow><h1 className="mt-5 max-w-4xl font-serif text-[clamp(1.7rem,3.8vw,2.7rem)] leading-[1.02]">ඉදිරිය සිතන්න.<br />දක්ෂව ක්‍රීඩා කරන්න.<br /><em className="text-gold">චෙස් පුවරුවෙන් ඔබ්බට වර්ධනය වන්න.</em></h1><p className="mt-6 max-w-3xl text-lg leading-8 text-slate-300">වයස අවුරුදු 20 දක්වා ළමුන් සහ තරුණයන් සඳහා ක්‍රමවත් චෙස් පුහුණුව. මූලික පියවරවල සිට උසස් උපායමාර්ගික අවබෝධය සහ තරගකාරී ක්‍රීඩා කුසලතා දක්වා ඉගෙන ගන්න.</p><p className="mt-4 max-w-3xl leading-7 text-slate-400">චෙස් ක්‍රීඩාව අවධානය, ඉවසීම, තාර්කික සිතීම සහ තීරණ ගැනීම වර්ධනය කරයි. කුමන चालයක් කළ යුතුද යන්න පමණක් නොව, එය සුදුසු වන්නේ ඇයිද යන්නත් සිසුන් ඉගෙන ගනී.</p><div className="mt-7 flex flex-wrap gap-3"><AppLink to="/contact" className="rounded-lg bg-amber-500 px-5 py-3 font-bold text-navy-dark">චෙස් පන්ති ගැන විමසන්න <Arrow /></AppLink><a href="#learning-journey" className="rounded-lg border border-white/25 px-5 py-3">ඉගෙනුම් ගමන බලන්න ↓</a></div></div></section>
+    <section className="bg-[#f5f7fa] py-14"><div className={wrap}><h2 className={h2}>චෙස් පියවරවලට වඩා වැඩි යමක්. සිතන ක්‍රමයක්.</h2><p className="mt-4 max-w-3xl leading-7 text-slate-600">ආරම්භක සිසුවෙකුට හෝ තරගාවලියකට සූදානම් වන ක්‍රීඩකයෙකුට හෝ, සෑම අදියරකදීම අවබෝධය, ප්‍රායෝගික හැකියාව සහ විශ්වාසය වර්ධනය කරයි.</p><div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{['චෙස් පුවරුව, ඉත්තන්ගේ චලනයන් සහ නීති','ආරම්භක මූලධර්ම සහ සූදානම','උපායශීලී අවස්ථා හඳුනාගැනීම හා ගණනය','මැද ක්‍රීඩා උපායමාර්ග','අවසාන අදියරේ දැනුම','ක්‍රීඩා විශ්ලේෂණය සහ දියුණුව','තරග සඳහා සූදානම'].map((item,i)=><article key={item} className="rounded-xl border bg-white p-5"><span className="text-sm font-bold text-blue-600">0{i+1}</span><h3 className="mt-3 font-serif text-xl text-navy">{item}</h3></article>)}</div></div></section>
+    <section id="learning-journey" className="bg-white py-14"><div className={wrap}><h2 className={h2}>සෑම දක්ෂ ක්‍රීඩකයෙකුම ආරම්භ වන්නේ හොඳින් සිතාගත් පියවරකිනි.</h2><p className="mt-4 text-slate-600">සිසුන්ගේ වර්තමාන දැනුම, ක්‍රීඩා මට්ටම සහ අරමුණු අනුව ඉගෙනුම් අදියර තෝරා ගනී.</p><div className="mt-7 grid gap-4 md:grid-cols-3">{[['ආරම්භක','චෙස් හඳුනාගනිමු','පුවරුව, ඉත්තන්, නීති, චෙක්මේට් සහ මූලික ප්‍රහේලිකා ඉගෙන ගනිමු.'],['මධ්‍යම','ඔබේ ක්‍රීඩාව දියුණු කරගන්න','ආරම්භක මූලධර්ම, උපායශීලී සිතීම, මැද ක්‍රීඩා සැලසුම් සහ අවසාන ක්‍රීඩා පුහුණු වෙමු.'],['උසස්','තරගකාරී ක්‍රීඩකයෙකු ලෙස සිතන්න','ගැඹුරු විශ්ලේෂණය, ක්‍රීඩා සැලසුම් සහ තරග සූදානම වර්ධනය කරමු.']].map(([level,title,copy])=><article key={level} className="rounded-2xl border p-6"><span className="rounded-full bg-[#40E0D0]/20 px-3 py-1 text-sm">{level}</span><h3 className="mt-4 font-serif text-2xl text-navy">{title}</h3><p className="mt-3 leading-7 text-slate-600">{copy}</p></article>)}</div></div></section>
+    <section className="bg-navy py-14 text-white"><div className={wrap}><h2 className={h2}>තේරුම් ගන්න. පුහුණු වන්න. විශ්ලේෂණය කරන්න. දියුණු වන්න.</h2><ol className="mt-7 grid gap-3 sm:grid-cols-2">{practiceCycle.map((step,i)=><li key={step} className="rounded-lg border border-white/10 p-4">0{i+1} · {step}</li>)}</ol><p className="mt-7 text-xl text-[#b7fbf4]">අරමුණ වඩා හොඳ ක්‍රීඩකයන් පමණක් නොව, වඩා හොඳින් සිතන අය බිහිකිරීමයි.</p><AppLink to="/contact" className="mt-6 inline-block rounded-lg bg-amber-500 px-5 py-3 font-bold text-navy-dark">ඔබේ චෙස් ගමන අරඹන්න <Arrow /></AppLink></div></section>
+  </>
   return <>
     <section className="relative overflow-hidden bg-navy-dark text-white">
       <div aria-hidden="true" className="pointer-events-none absolute -right-40 top-1/3 size-[34rem] rounded-full border border-white/10" />
       <div className={`${wrap} relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.05fr_.95fr] lg:gap-16 lg:py-20`}>
         <div>
           <SectionEyebrow icon="chess">CHESS COACHING</SectionEyebrow>
-          <h1 className="mt-5 max-w-3xl font-serif text-[clamp(2.7rem,5.6vw,4.8rem)] leading-[1.04] tracking-tight">Think ahead.<br />Play smart.<br /><em className="text-gold">Grow beyond the board.</em></h1>
+          <h1 className="mt-5 max-w-3xl font-serif text-[clamp(1.7rem,3.8vw,2.7rem)] leading-[1.02] tracking-tight">Think ahead.<br />Play smart.<br /><em className="text-gold">Grow beyond the board.</em></h1>
           <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">Structured chess coaching for children and young adults up to 20 years old. From learning the first moves to developing advanced strategic understanding and competitive playing skills.</p>
           <p className="mt-4 max-w-2xl leading-7 text-slate-400">Chess is more than a game. It develops concentration, patience, logical reasoning, decision-making and independent thinking. Students learn not only what move to play, but why it is the right choice.</p>
           <div className="mt-8 flex flex-wrap gap-3">
@@ -933,7 +1026,14 @@ function PrincipleCards({ items, chess = false }) {
   return <div className="mt-7 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{items.map(([icon, title, copy], index) => <article key={title} className="rounded-xl border border-slate-200 bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-md"><div className="flex items-center justify-between"><span className="grid size-10 place-items-center rounded-lg bg-[#40E0D0]/15 text-navy">{chess ? <ChessTopicIcon type={icon} /> : <MathAbilityIcon type={icon} />}</span><span className="text-xs font-bold tracking-[0.14em] text-[#1769ff]">0{index + 1}</span></div><h3 className="mt-4 font-semibold text-navy">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{copy}</p></article>)}</div>
 }
 
-function AboutPage() {
+function AboutPage({ language = 'en' }) {
+  const si = language === 'si'
+  if (si) return <>
+    <section className="bg-navy-dark py-14 text-white sm:py-20"><div className={wrap}><SectionEyebrow icon="mind">උපදේශකයා ගැන</SectionEyebrow><h1 className="mt-5 max-w-4xl font-serif text-[clamp(1.7rem,3.8vw,2.7rem)] leading-[1.02]">විද්‍යාව, තාක්ෂණය සහ උපායමාර්ගික සිතීම <span className="text-[#40E0D0]">ඉගෙනීමට එක් කරමින්.</span></h1><p className="mt-5 text-xl font-semibold">W.M.H.S. Wickramarathana</p><p className="mt-4 max-w-3xl text-lg leading-8 text-slate-300">භෞතික විද්‍යා උපාධිධාරියෙකු ලෙසත්, කාර්මික ඉංජිනේරු පද්ධති සහ මෘදුකාංග සංවර්ධන පසුබිමක් සමඟත්, ගණිතය සහ චෙස් අධ්‍යාපනයට විශ්ලේෂණාත්මක සිතීම, ක්‍රමානුකූල ගැටලු විසඳීම සහ ප්‍රායෝගික අවබෝධය ගෙන එමි.</p><a href="#teaching-approach" className="mt-7 inline-block rounded-lg bg-amber-500 px-5 py-3 font-bold text-navy-dark">ඉගැන්වීමේ ක්‍රමය බලන්න ↓</a></div></section>
+    <section className="bg-white py-14"><div className={wrap}><h2 className={h2}>අධ්‍යාපනික සහ වෘත්තීය ගමන</h2><div className="mt-7 grid gap-5 md:grid-cols-2"><article className="rounded-2xl border p-6"><h3 className="font-serif text-2xl text-navy">භෞතික විද්‍යාව පිළිබඳ විද්‍යාවේදී උපාධිය</h3><p className="mt-2 text-slate-600">රුහුණ විශ්වවිද්‍යාලය</p><p className="mt-4 leading-7 text-slate-600">භෞතික විද්‍යා අධ්‍යයනයෙන් ගණිතමය අවබෝධය, විද්‍යාත්මක තර්කනය සහ විශ්ලේෂණාත්මක සිතීම වර්ධනය වේ.</p></article><article className="rounded-2xl border p-6"><h3 className="font-serif text-2xl text-navy">වෘත්තීය හා තාක්ෂණික පසුබිම</h3><ul className="mt-4 space-y-3 text-slate-600"><li>ජාවා මෘදුකාංග සංවර්ධනය පිළිබඳ පුළුල් පුහුණුව</li><li>කාර්මික පද්ධති ඉංජිනේරුවෙකු ලෙස පළපුරුද්ද</li><li>මෘදුකාංග ඉංජිනේරු පුහුණු අත්දැකීම්</li></ul></article></div></div></section>
+    <section id="teaching-approach" className="bg-[#f5f7fa] py-14"><div className={wrap}><h2 className={h2}>සංකල්පය තේරුම් ගන්න. තර්කය හඳුනාගන්න. ස්වාධීනව විසඳන්න.</h2><p className="mt-4 max-w-3xl leading-7 text-slate-600">සූත්‍ර සහ ක්‍රම කටපාඩම් කිරීම වෙනුවට, ගණිත සංකල්ප පිළිබඳ සැබෑ අවබෝධයක් ගොඩනැගීම මගේ ඉගැන්වීමේ අරමුණයි. සිසුන්ට හේතුව විමසීමට, විවිධ අදහස් ගවේෂණය කිරීමට සහ තමන්ගේම විසඳුම් සොයාගැනීමට මඟපෙන්වමි.</p><div className="mt-7 grid gap-4 sm:grid-cols-2">{[['සංකල්ප අවබෝධය','සූත්‍ර භාවිතයට පෙර ගණිත මූලධර්ම තේරුම් ගන්න.'],['තර්කානුකූල සිතීම','සම්බන්ධතා, රටා සහ තාර්කික සබඳතා හඳුනාගන්න.'],['ස්වාධීන ගැටලු විසඳීම','විවිධ විසඳුම් ක්‍රම සලකා ස්වාධීනව සිතන්න.'],['ප්‍රායෝගික අවබෝධය','ගණිතය සැබෑ ජීවිතයේ යෙදුම් සමඟ සම්බන්ධ කරන්න.']].map(([title,copy])=><article key={title} className="rounded-xl border bg-white p-5"><h3 className="font-semibold text-navy">{title}</h3><p className="mt-2 text-slate-600">{copy}</p></article>)}</div></div></section>
+    <section className="bg-navy py-14 text-white"><div className={wrap}><h2 className={h2}>ගණිතය සහ චෙස්. එකම අරමුණක්.</h2><p className="mt-4 max-w-3xl leading-7 text-slate-300">විෂයයන් දෙකම තාර්කික තර්කනය, ඉවසීම, විශ්ලේෂණය සහ ස්වාධීන ගැටලු විසඳීම වර්ධනය කරයි. විභාගවලින් ඔබ්බට සිතන, විශ්වාසයෙන් යුත් සිසුන් බිහිකිරීම අපගේ අරමුණයි.</p><AppLink to="/contact" className="mt-6 inline-block rounded-lg bg-amber-500 px-5 py-3 font-bold text-navy-dark">සම්බන්ධ වන්න <Arrow /></AppLink></div></section>
+  </>
   const experience = [
     ['Comprehensive Master’s Training in Java Development', 'Training in structured programming, software development, logical reasoning and systematic problem-solving.'],
     ['Former Industrial Systems Engineer', 'Professional experience in industrial systems and process-oriented thinking, with an understanding of practical systems, efficiency and analytical decisions.'],
@@ -950,7 +1050,7 @@ function AboutPage() {
       <div aria-hidden="true" className="pointer-events-none absolute -right-48 -top-48 size-[38rem] rounded-full border border-white/[0.07]" />
       <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-[26rem] rounded-full border border-[#40E0D0]/10" />
       <div className={`${wrap} relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.05fr_.95fr] lg:gap-16 lg:py-20`}>
-        <div><SectionEyebrow icon="mind">ABOUT THE INSTRUCTOR</SectionEyebrow><h1 className="mt-5 max-w-3xl font-serif text-4xl leading-[1.08] sm:text-5xl lg:text-6xl">Science, technology and strategic thinking <span className="text-[#40E0D0]">— brought into learning.</span></h1><p className="mt-5 text-lg font-semibold text-white">W.M.H.S. Wickramarathana</p><p className="mt-3 max-w-2xl leading-7 text-slate-300">A Physical Science graduate with a background in industrial engineering systems and software development, bringing analytical thinking, structured problem-solving and practical understanding into Mathematics and Chess education.</p><div className="mt-7 flex flex-wrap gap-3"><a href="#teaching-approach" className="inline-flex min-h-12 items-center justify-center rounded-lg bg-amber-500 px-5 py-3 text-sm font-bold text-navy-dark transition hover:-translate-y-0.5">Explore My Teaching Approach <Arrow /></a><AppLink to="/contact" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/20 px-5 py-3 text-sm font-semibold text-white transition hover:border-[#40E0D0]/60 hover:bg-white/5">Get in Touch <Arrow diagonal /></AppLink></div></div>
+        <div><SectionEyebrow icon="mind">ABOUT THE INSTRUCTOR</SectionEyebrow><h1 className="mt-5 max-w-3xl font-serif text-[clamp(1.7rem,3.8vw,2.7rem)] leading-[1.02]">Science, technology and strategic thinking <span className="text-[#40E0D0]">— brought into learning.</span></h1><p className="mt-5 text-lg font-semibold text-white">W.M.H.S. Wickramarathana</p><p className="mt-3 max-w-2xl leading-7 text-slate-300">A Physical Science graduate with a background in industrial engineering systems and software development, bringing analytical thinking, structured problem-solving and practical understanding into Mathematics and Chess education.</p><div className="mt-7 flex flex-wrap gap-3"><a href="#teaching-approach" className="inline-flex min-h-12 items-center justify-center rounded-lg bg-amber-500 px-5 py-3 text-sm font-bold text-navy-dark transition hover:-translate-y-0.5">Explore My Teaching Approach <Arrow /></a><AppLink to="/contact" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/20 px-5 py-3 text-sm font-semibold text-white transition hover:border-[#40E0D0]/60 hover:bg-white/5">Get in Touch <Arrow diagonal /></AppLink></div></div>
         <div className="relative mx-auto w-full max-w-lg">
           <div className="absolute -inset-3 rounded-[2rem] border border-[#40E0D0]/20" />
           <div className="relative overflow-hidden rounded-[1.65rem] border border-white/10 bg-[#102a49] p-5 shadow-2xl sm:p-7">
@@ -1020,18 +1120,52 @@ function NotFound() {
 
 function routePath() { return window.location.pathname.split('/').filter(Boolean).join('/') ? '/' + window.location.pathname.split('/').filter(Boolean).join('/') : '/' }
 
-function CredentialsBanner() {
-  const credentials = 'B.Sc. in Physical Science · Comprehensive Master’s in Java Development · Oracle Certified Java Developer'
-  return <section aria-label="Academic and professional credentials" className="credentials-banner border-y border-[#40E0D0]/20 bg-[#0b2038] text-white">
+function CredentialsBanner({ language = 'en' }) {
+  const isSinhala = language === 'si'
+  const englishProgramme = [
+    { icon: 'syllabus', title: '100% Syllabus Coverage', detail: 'Complete coverage of the prescribed syllabus, ensuring that every subject area and topic is thoroughly taught.' },
+    { icon: 'concept', title: 'Concept-Based Learning', detail: 'Developing a strong foundation and deep understanding of mathematical concepts rather than relying solely on memorisation.' },
+    { icon: 'student', title: 'Individual Student Attention', detail: "Identifying each student's weaknesses and providing additional guidance and support to improve their academic performance." },
+    { icon: 'calendar', title: 'Term Examination Preparation', detail: 'Special preparation and targeted practice for every school term examination.' },
+    { icon: 'progress', title: 'Continuous Progress Monitoring', detail: 'Regular assessments and monitoring of individual student progress to ensure consistent academic improvement.' },
+    { icon: 'solve', title: 'Step-by-Step Problem Solving', detail: 'Providing clear explanations and structured methods to solve mathematical problems accurately and confidently.' },
+    { icon: 'pastpaper', title: 'Past Paper Discussions', detail: 'Systematic discussion of previous examination papers, focusing on important questions, marking schemes and effective examination techniques.' },
+    { icon: 'model', title: 'Model Paper Discussions', detail: 'Comprehensive model paper practice to develop examination readiness, accuracy and time-management skills.' },
+  ]
+  const sinhalaProgramme = [
+    ['100% විෂය නිර්දේශ ආවරණය', 'නියමිත විෂය නිර්දේශය සම්පූර්ණයෙන් ආවරණය කරමින්, සෑම විෂය කොටසක්ම සහ පාඩමක්ම හොඳින් උගන්වනු ලැබේ.'],
+    ['සංකල්ප මත පදනම් වූ ඉගෙනීම', 'කටපාඩම් කිරීම මත පමණක් රඳා නොසිට, ගණිත සංකල්ප පිළිබඳ ශක්තිමත් පදනමක් සහ ගැඹුරු අවබෝධයක් ගොඩනඟමු.'],
+    ['එක් එක් සිසුවාට පුද්ගලික අවධානය', 'සෑම සිසුවෙකුගේම දුර්වලතා හඳුනාගෙන, අධ්‍යාපනික දියුණුව සඳහා අමතර මඟපෙන්වීම සහ සහාය ලබා දෙමු.'],
+    ['වාර විභාග සඳහා සූදානම', 'සෑම පාසල් වාර විභාගයක් සඳහාම විශේෂ සූදානම සහ ඉලක්කගත පුහුණුව ලබා දෙමු.'],
+    ['අඛණ්ඩ ප්‍රගති අධීක්ෂණය', 'අධ්‍යාපනික දියුණුව අඛණ්ඩව පවත්වා ගැනීමට නිතිපතා ඇගයීම් සහ එක් එක් සිසුවාගේ ප්‍රගතිය නිරීක්ෂණය කරමු.'],
+    ['පියවරෙන් පියවර ගැටලු විසඳීම', 'ගණිත ගැටලු නිවැරදිව සහ විශ්වාසයෙන් විසඳීමට පැහැදිලි විස්තර සහ ක්‍රමානුකූල ක්‍රම ලබා දෙමු.'],
+    ['පසුගිය ප්‍රශ්න පත්‍ර සාකච්ඡා', 'වැදගත් ප්‍රශ්න, ලකුණු දීමේ ක්‍රම සහ ඵලදායී විභාග තාක්ෂණ කෙරෙහි අවධානය යොමු කරමින් පසුගිය ප්‍රශ්න පත්‍ර ක්‍රමානුකූලව සාකච්ඡා කරමු.'],
+    ['ආදර්ශ ප්‍රශ්න පත්‍ර සාකච්ඡා', 'විභාග සූදානම, නිවැරදිභාවය සහ කාල කළමනාකරණය වර්ධනය කිරීමට පුළුල් ආදර්ශ ප්‍රශ්න පත්‍ර පුහුණුව ලබා දෙමු.'],
+  ]
+  const programme = englishProgramme.map((item, index) => isSinhala ? { ...item, title: sinhalaProgramme[index][0], detail: sinhalaProgramme[index][1] } : item)
+  const iconPaths = {
+    academy: 'M3 10 12 3l9 7M5 9v11h14V9M9 20v-6h6v6',
+    syllabus: 'm5 12 4 4L19 6M4 4h16v16H4z',
+    concept: 'M9 18h6m-5 3h4m-2-18a7 7 0 0 0-4 12.7c.8.5 1 1.3 1 2.3h6c0-1 .2-1.8 1-2.3A7 7 0 0 0 12 3Z',
+    student: 'M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m6-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm6-7h4m-2-2v4',
+    calendar: 'M8 2v4m8-4v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14H3V6a2 2 0 0 1 2-2Z',
+    progress: 'M3 3v18h18M7 14l4-4 4 3 6-7',
+    solve: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2m4 0v2m-6 4h2m4-4v4',
+    pastpaper: 'M6 3h9l5 5v13H6zM14 3v6h6M9 13h8m-8 4h8',
+    model: 'M8 3h8m-7 0v4h6V3m-9 2H5v16h14V5h-1m-9 8 2 2 4-4',
+  }
+  const programmeLabel = programme.map(item => item.title + '. ' + item.detail).join(' · ')
+  return <section aria-label={isSinhala ? 'චෙස් සහ ගණිත ඇකඩමියේ ඉගැන්වීමේ ක්‍රමවේදය සහ අධ්‍යයන කැපවීම්' : 'Chess and Maths Academy teaching methodology and academic commitments'} className="credentials-banner site-chrome sticky top-[4.5rem] z-40 border-y border-sky-300/15 text-white">
     <div className="credentials-marquee" role="marquee">
-      {[0, 1].map(copy => <p key={copy} aria-hidden={copy === 1 ? 'true' : undefined} className="credentials-track">{credentials}<span className="credentials-separator" aria-hidden="true">✦</span></p>)}
+      {[0, 1].map(copy => <div key={copy} aria-hidden={copy === 1 ? 'true' : undefined} className="credentials-track">{programme.map(item => <span key={item.title} className="credential-item"><span aria-hidden="true" className="credential-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={iconPaths[item.icon]} /></svg></span><span className="credential-copy"><strong>{item.title}</strong><span>{item.detail}</span></span><span className="credentials-separator" aria-hidden="true">✦</span></span>)}</div>)}
     </div>
-    <span className="sr-only">{credentials}</span>
+    <span className="sr-only">{programmeLabel}</span>
   </section>
 }
-
 function App() {
   const [path, setPath] = useState(routePath())
+  const [language, setLanguage] = useState(() => localStorage.getItem('site-language') || 'en')
+  useEffect(() => { localStorage.setItem('site-language', language); document.documentElement.lang = language }, [language])
   useEffect(() => {
     const handlePopState = () => setPath(routePath())
     window.addEventListener('popstate', handlePopState)
@@ -1039,13 +1173,13 @@ function App() {
   }, [])
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' }) }, [path])
   let page
-  if (path === '/') page = <><Hero /><Mathematics /><Chess /><WhyChoose /><Instructor /><Steps /><LearningSignals /><ContactPreview /></>
-  else if (path === '/mathematics') page = <MathematicsPage />
-  else if (courseDetails[path]) page = <CoursePage course={courseDetails[path]} />
-  else if (path === '/chess-coaching') page = <ChessPage />
-  else if (path === '/about') page = <AboutPage />
-  else if (path === '/contact') page = <Contact />
+  if (path === '/') page = <><Hero language={language} /><Mathematics language={language} /><Chess language={language} /><WhyChoose language={language} /><Instructor language={language} /><Steps language={language} /><LearningSignals language={language} /><ContactPreview language={language} /></>
+  else if (path === '/mathematics') page = <MathematicsPage language={language} />
+  else if (courseDetails[path]) page = <CoursePage course={courseDetails[path]} language={language} route={path} />
+  else if (path === '/chess-coaching') page = <ChessPage language={language} />
+  else if (path === '/about') page = <AboutPage language={language} />
+  else if (path === '/contact') page = <Contact language={language} />
   else page = <NotFound />
-  return <><Navbar path={path} /><div aria-hidden="true" className="h-[4.5rem]" /><CredentialsBanner /><main key={path}>{page}</main><div aria-hidden="true" className="h-24" /><Footer /></>
+  return <><Navbar path={path} language={language} setLanguage={setLanguage} /><div aria-hidden="true" className="h-[4.5rem]" /><CredentialsBanner language={language} /><main key={path}>{page}</main><div aria-hidden="true" className="h-24" /><Footer language={language} /></>
 }
 export default App
