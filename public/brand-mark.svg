@@ -1,0 +1,26 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" fill="none">
+  <defs>
+    <linearGradient id="ink" x1="60" y1="24" x2="265" y2="191" gradientUnits="userSpaceOnUse"><stop stop-color="#2B83FF"/><stop offset="1" stop-color="#1769FF"/></linearGradient>
+    <linearGradient id="metal" x1="91" y1="27" x2="233" y2="127" gradientUnits="userSpaceOnUse"><stop stop-color="#FFE08A"/><stop offset="1" stop-color="#D7A33C"/></linearGradient>
+  </defs>
+  <!-- restrained orbit linking the two subjects -->
+  <path d="M218 54c20-17 48-18 64-3 11 11 14 27 8 42" stroke="url(#metal)" stroke-width="3" stroke-linecap="round"/>
+  <!-- formal graduation cap -->
+  <path d="m58 58 102-34 102 34-102 35L58 58Z" fill="#0B2142" stroke="url(#ink)" stroke-width="3" stroke-linejoin="round"/>
+  <path d="m82 69 78 27 78-27v30l-78 28-78-28V69Z" fill="#102A56" stroke="#1769FF" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M83 57v38" stroke="url(#metal)" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="83" cy="57" r="3.5" fill="#E7BE68"/>
+  <path d="M80 94h6l-1 22-2 5-2-5-1-22Z" fill="url(#metal)"/>
+  <!-- open book, built from balanced page planes -->
+  <path d="M36 154c39-12 78-8 124 11v30c-46-19-85-23-124-11v-30Z" fill="#F5F7FA" stroke="#102A56" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M284 154c-39-12-78-8-124 11v30c46-19 85-23 124-11v-30Z" fill="#E8EEF5" stroke="#102A56" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M44 162c34-9 68-5 106 10m126-10c-34-9-68-5-106 10" stroke="#A9BDC9" stroke-width="2" stroke-linecap="round"/>
+  <path d="M160 165v31" stroke="#D7A33C" stroke-width="2.5"/>
+  <!-- classical knight profile, crisp and angular -->
+  <path d="M203 157c2-13 11-22 24-32 10-8 15-15 13-23-2-7-9-10-17-7l-10 5 2-12 13-16c4-5 10-7 16-5 9 3 13 11 13 21 0 14-8 26-19 36l-12 11c16 1 28 7 35 18l4 7h-62Z" fill="#0B2142" stroke="url(#ink)" stroke-width="3" stroke-linejoin="round"/>
+  <path d="m226 106 8-7" stroke="#A9BDC9" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="232" cy="97" r="2" fill="#A9BDC9"/>
+  <path d="M199 160h72m-66 8h60" stroke="#D7A33C" stroke-width="2" stroke-linecap="round"/>
+  <!-- subtle mathematics mark -->
+  <path d="m39 121 8 7 14-18" stroke="#1769FF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
