@@ -3,12 +3,13 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import './App.css'
 import App from './App.jsx'
+import logoUrl from './assets/Neon Green Maths Logo transparent.png'
 import soundtrackUrl from './assets/Interstellar Main Theme Extra Extended Soundtrack by Hans Zimmer.mp3'
 
 function LoadingScreen() {
   return <main className="loading-screen" role="status" aria-label="Loading Mathematics and Chess">
     <section className="loading-panel">
-      <img className="loading-logo" src="/brand-mark.svg" alt="Think Beyond Mathematics and Chess" />
+      <img className="loading-logo" src={logoUrl} alt="Think Beyond Mathematics and Chess" />
       <p className="loading-eyebrow">MATHEMATICS <span aria-hidden="true">/</span> CHESS</p>
       <div className="loading-brand">
         <section className="loading-discipline loading-math">
@@ -32,7 +33,10 @@ soundtrack.loop = true
 soundtrack.preload = 'auto'
 soundtrack.volume = 0.35
 window.siteSoundtrack = soundtrack
-soundtrack.play().catch(() => { soundtrack.muted = true })
+soundtrack.play().catch(() => {
+  soundtrack.muted = true
+  window.dispatchEvent(new Event('site-soundtrack-state'))
+})
 
 const root = createRoot(document.getElementById('root'))
 root.render(<StrictMode><LoadingScreen /></StrictMode>)

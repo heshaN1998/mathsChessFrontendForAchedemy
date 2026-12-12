@@ -33,7 +33,7 @@ html:lang(si) [aria-hidden="true"]:not(svg) { font-family: 'Segoe UI Symbol', 'D
   body { margin: 0; min-width: 320px; }
   a { color: inherit; text-decoration: none; cursor: pointer; }
   button { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  ::selection { background: #1769ff33; color: #061a33; }
+  ::selection { background: #40e0d0; color: #041225; text-shadow: none; }
   :focus-visible { outline: 3px solid #1769ff; outline-offset: 4px; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
 }
@@ -58,25 +58,28 @@ html:lang(si) [aria-hidden="true"]:not(svg) { font-family: 'Segoe UI Symbol', 'D
 
 .credentials-banner { overflow: hidden; }
 .site-chrome { background: radial-gradient(ellipse at 12% 0%, rgb(37 99 235 / 16%), transparent 48%), linear-gradient(115deg, #041225 0%, #0a1c34 52%, #0b2542 100%); }
-.credentials-marquee { display: flex; width: max-content; animation: credentials-scroll 90s linear infinite; }
-.credentials-banner:hover .credentials-marquee { animation-play-state: paused; }
-.credentials-track { display: flex; flex: 0 0 auto; align-items: center; gap: 1.25rem; padding: .6rem 1rem; }
-.credential-item { display: flex; flex: 0 0 auto; align-items: center; gap: .7rem; max-width: min(34rem, 82vw); color: #e2e8f0; }
+.credentials-carousel { display: flex; align-items: stretch; gap: .2rem; }
+.credentials-viewport { min-width: 0; flex: 1; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; touch-action: pan-x; cursor: grab; }
+.credentials-viewport::-webkit-scrollbar { display: none; }
+.credentials-viewport:active { cursor: grabbing; }
+.credentials-track { display: flex; width: max-content; align-items: center; gap: 1.25rem; padding: .6rem 1rem; }
+.credential-item { display: flex; flex: 0 0 auto; align-items: center; gap: .7rem; max-width: min(34rem, 82vw); padding: 0; border: 0; background: transparent; color: #e2e8f0; font: inherit; text-align: left; cursor: pointer; scroll-snap-align: start; scroll-snap-stop: always; }
+.credential-item:focus-visible { outline: 2px solid #7dd3fc; outline-offset: -2px; }
+.credential-item:hover .credential-copy strong { color: #7dd3fc; }
 .credential-icon { display: grid; width: 2rem; height: 2rem; flex: 0 0 auto; place-items: center; border: 1px solid rgb(125 211 252 / 32%); border-radius: .65rem; background: rgb(37 99 235 / 15%); color: #7dd3fc; font-size: 1rem; font-weight: 700; }
 .credential-icon svg { width: 1.15rem; height: 1.15rem; }
 .credential-copy { display: grid; gap: .15rem; min-width: 0; }
 .credential-copy strong { color: #f8fafc; font-size: .75rem; letter-spacing: .025em; }
 .credential-copy > span { color: #cbd5e1; font-size: .66rem; line-height: 1.35; }
 .credentials-separator { padding-left: .3rem; color: #7dd3fc; font-size: .75rem; }
-@keyframes credentials-scroll { to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) { .credentials-marquee { width: 100%; animation: none; } .credentials-track { justify-content: center; white-space: normal; text-align: center; } .credentials-track[aria-hidden="true"] { display: none; } }
+@media (prefers-reduced-motion: reduce) { .credentials-viewport { scroll-behavior: auto; } }
 
 .loading-screen { position: relative; isolation: isolate; display: grid; min-height: 100svh; place-items: center; overflow: hidden; padding: clamp(1rem, 4vw, 3rem); color: #f5f7fa; background: radial-gradient(ellipse at 18% 18%, #1d4e83 0%, transparent 42%), radial-gradient(ellipse at 88% 78%, #163b68 0%, transparent 44%), linear-gradient(135deg, #061a33 0%, #0a2342 52%, #102a48 100%); animation: loading-appear .4s ease-out both; }
 .loading-screen::before, .loading-screen::after { position: absolute; z-index: -1; width: min(42rem, 75vw); aspect-ratio: 1; border: 1px solid #ffffff0b; border-radius: 50%; content: ""; }
 .loading-screen::before { top: -28rem; left: -18rem; box-shadow: 0 0 0 3rem #ffffff05, 0 0 0 7rem #ffffff03; }
 .loading-screen::after { right: -24rem; bottom: -33rem; box-shadow: 0 0 0 4rem #ffffff05, 0 0 0 9rem #ffffff03; }
 .loading-panel { width: min(62rem, 100%); padding: clamp(1.5rem, 5vw, 4rem); border: 1px solid #dbeaff24; border-radius: clamp(1.25rem, 3vw, 2rem); background: linear-gradient(135deg, #ffffff12, #ffffff06); box-shadow: 0 32px 100px #020b1866, inset 0 1px #ffffff12; backdrop-filter: blur(18px); }
-.loading-logo { display: block; width: clamp(4.5rem, 9vw, 6rem); height: auto; margin: 0 auto 1.5rem; }
+.loading-logo { display: block; width: clamp(8rem, 18vw, 12rem); height: auto; margin: 0 auto 1.5rem; }
 .loading-eyebrow { margin: 0 0 clamp(1.75rem, 4vw, 3rem); color: #a9c9ed; font-size: .7rem; font-weight: 700; letter-spacing: .24em; text-align: center; }
 .loading-eyebrow span { padding: 0 .65rem; color: #70aaff; }
 .loading-brand { display: grid; grid-template-columns: 1fr 1px 1fr; align-items: center; gap: clamp(1.25rem, 5vw, 4rem); }
@@ -91,7 +94,7 @@ html:lang(si) [aria-hidden="true"]:not(svg) { font-family: 'Segoe UI Symbol', 'D
 .loading-bubbles { display: flex; align-items: center; gap: .8rem; padding: .4rem; }
 .loading-bubbles .signal-bubble { width: .8rem; height: .8rem; opacity: .55; }
 @keyframes loading-appear { from { opacity: 0; } to { opacity: 1; } }
-@media (max-width: 540px) { .loading-panel { padding: 1.4rem 1rem; } .loading-logo { width: 4.5rem; margin-bottom: 1.1rem; } .loading-brand { gap: .85rem; } .loading-index { font-size: .52rem; letter-spacing: .12em; } .loading-status { font-size: .64rem; } .loading-bubbles { gap: .55rem; } }
+@media (max-width: 540px) { .loading-panel { padding: 1.4rem 1rem; } .loading-logo { width: 8rem; margin-bottom: 1.1rem; } .loading-brand { gap: .85rem; } .loading-index { font-size: .52rem; letter-spacing: .12em; } .loading-status { font-size: .64rem; } .loading-bubbles { gap: .55rem; } }
 @media (prefers-reduced-motion: reduce) { .loading-screen { animation-duration: 2s; } }
 .footer-tagline, .footer-motto { animation: footer-text-in 700ms ease-out both; }
 .footer-motto { animation-delay: 180ms; }

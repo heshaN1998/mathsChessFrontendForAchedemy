@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-const logoUrl = '/brand-mark.svg'
+import logoUrl from './assets/Neon Green Maths Logo transparent.png'
 
 const courses = [
-  { id: 'grade-1-9', number: '01', icon: '∑', title: 'Grade 1–9 Mathematics', description: 'Build a confident foundation in mathematics, one clear idea at a time.', points: ['Grade-appropriate lessons', 'Calculation and concept practice', 'Exercises, revision and individual attention'], tag: 'Strong foundations' },
-  { id: 'ol-mathematics', number: '02', icon: '↗', title: 'O/L Mathematics', description: 'Understand the syllabus deeply and approach every exam question with a plan.', points: ['Complete syllabus coverage', 'Past papers and model papers', 'Structured revision and time management'], tag: 'Exam preparation' },
-  { id: 'al-combined-mathematics', number: '03', icon: 'π', title: 'A/L Combined Mathematics', description: 'Make sense of advanced concepts and develop the tools to solve challenging problems.', points: ['Pure and Applied Mathematics', 'Tutorials and advanced problem-solving', 'Past papers and structured preparation'], tag: 'Advanced learning' },
+  { id: 'grade-1-9', number: '01', icon: '∑', title: 'Grade 1–9 Mathematics', description: 'Every child learns differently. The goal is to build confidence, develop mathematical thinking and create a strong foundation for future success.', points: ['Individual attention based on each student’s learning ability.', 'Identify learning difficulties and provide special guidance.', 'Complete coverage of the school mathematics syllabus.', 'Step-by-step problem-solving.', 'Regular exercises, revision and progress assessments.', 'Encourage independent thinking, confidence and academic growth.'], tag: 'Strong foundations' },
+  { id: 'ol-mathematics', number: '02', icon: '↗', title: 'O/L Mathematics', description: 'Every student has the potential to succeed. Individual guidance helps students overcome difficulties, strengthen mathematical knowledge and develop the skills needed to face the O/L examination with confidence.', points: ['Complete coverage of the O/L Mathematics syllabus.', 'Individual assessment to identify strengths and weaknesses.', 'Special attention to difficult lessons and challenging concepts.', 'Model paper discussions with detailed step-by-step solutions.', 'Past paper discussions with marking schemes and examination techniques.', 'Personalized revision plans and continuous progress monitoring.', 'Develop problem-solving skills, confidence and examination readiness.'], tag: 'Exam preparation' },
+  { id: 'al-combined-mathematics', number: '03', icon: 'π', title: 'A/L Combined Mathematics', description: 'Unlock Advanced Thinking. Develop Your Potential. Achieve Excellence.', points: ['Complete coverage of Pure and Applied Mathematics.', 'Individual guidance according to each student’s understanding and ability.', 'Identify knowledge gaps and strengthen difficult concepts.', 'Detailed explanations of theories, formulas and advanced problems.', 'Model paper discussions with complete solutions.', 'Year-by-year A/L past paper discussions with marking-scheme explanations.', 'Special guidance for challenging examination questions.', 'Personalized revision, progress monitoring and examination strategies.', 'Develop independent thinking and the confidence to reach academic excellence.'], tag: 'Advanced learning' },
 ]
 
 const navLinks = [
@@ -216,7 +216,7 @@ function AppLink({ to, children, className = '', onClick, ...props }) {
 
 function BrandLockup({ vertical = false, inverse = false }) {
   return <span className={`flex items-center ${vertical ? 'flex-col text-center' : 'gap-2.5'}`}>
-    <img src={logoUrl} alt="" aria-hidden="true" className={vertical ? 'h-20 w-20' : 'h-10 w-10'} />
+    <img src={logoUrl} alt="" aria-hidden="true" className={vertical ? 'h-auto w-64 max-w-full' : 'h-10 w-16 object-contain'} />
     <span className={vertical ? 'mt-4' : ''}>
       <span className={`block font-semibold leading-tight tracking-tight ${inverse ? 'text-white' : 'text-navy'} ${vertical ? 'text-2xl' : 'text-base'}`}>Think Beyond</span>
       <span className={`mt-0.5 block text-[0.58rem] font-semibold tracking-[0.15em] ${inverse ? 'text-cyan-200' : 'text-teal-700'}`}>MATHEMATICS &amp; CHESS</span>
@@ -249,14 +249,38 @@ function Navbar({ path, language, setLanguage }) {
   const [open, setOpen] = useState(false)
   const [mathOpen, setMathOpen] = useState(false)
   const [muted, setMuted] = useState(() => window.siteSoundtrack?.muted ?? false)
-  const toggleSound = () => {
+  const [soundError, setSoundError] = useState(false)
+  useEffect(() => {
+    const syncSoundState = () => setMuted(window.siteSoundtrack?.muted ?? true)
+    window.addEventListener('site-soundtrack-state', syncSoundState)
+    syncSoundState()
+    return () => window.removeEventListener('site-soundtrack-state', syncSoundState)
+  }, [])
+  const toggleSound = async () => {
     const audio = window.siteSoundtrack
-    if (!audio) return
-    audio.muted = !muted
-    setMuted(audio.muted)
-    if (!audio.muted) audio.play().catch(() => {})
+    if (!audio) {
+      setSoundError(true)
+      return
+    }
+    if (!muted) {
+      audio.muted = true
+      setMuted(true)
+      setSoundError(false)
+      return
+    }
+    try {
+      await audio.play()
+      audio.muted = false
+      setMuted(false)
+      setSoundError(false)
+    } catch (error) {
+      audio.muted = true
+      setMuted(true)
+      setSoundError(true)
+      console.error('Unable to play the background music.', error)
+    }
   }
-  const soundButton = (className = '') => <button type="button" onClick={toggleSound} aria-pressed={muted} aria-label={muted ? 'Unmute background music' : 'Mute background music'} title={muted ? 'Unmute music' : 'Mute music'} className={`grid size-10 shrink-0 place-items-center rounded-full border border-white/20 text-white transition hover:bg-white/10 ${className}`}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-5"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d={muted ? 'm16 9 5 6m0-6-5 6' : 'M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13'} /></svg></button>
+  const soundButton = (className = '') => <button type="button" role="switch" aria-checked={!muted} onClick={toggleSound} aria-label={soundError ? 'Background music failed to play. Try again.' : muted ? 'Unmute background music' : 'Mute background music'} title={soundError ? 'Try playing music again' : muted ? 'Unmute music' : 'Mute music'} className={`h-10 shrink-0 items-center gap-2 rounded-full border px-2.5 text-xs font-semibold transition ${muted ? 'border-white/20 bg-white/[0.04] text-slate-300 hover:bg-white/10' : 'border-[#40E0D0]/40 bg-[#40E0D0]/10 text-[#b7fbf4] hover:bg-[#40E0D0]/20'} ${className}`}><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-5"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d={muted ? 'm16 9 5 6m0-6-5 6' : 'M15.5 8.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13'} /></svg><span>{soundError ? 'Retry' : muted ? 'Off' : 'On'}</span><span aria-hidden="true" className={`relative h-5 w-9 rounded-full p-0.5 transition-colors ${muted ? 'bg-white/15' : 'bg-[#40E0D0]/40'}`}><span className={`block size-4 rounded-full bg-white shadow-sm transition-transform ${muted ? 'translate-x-0' : 'translate-x-4'}`} /></span></button>
   const mathActive = path.startsWith('/mathematics')
   return <header className="site-chrome fixed inset-x-0 top-0 z-50 border-b border-sky-300/15 text-white shadow-[0_8px_24px_#020b1880]">
     <nav aria-label="Main navigation" className={`${wrap} relative flex min-h-[4.5rem] items-center justify-between gap-4 py-3`}>
@@ -275,11 +299,11 @@ function Navbar({ path, language, setLanguage }) {
             </div>
           </div> : <AppLink key={to} to={to} aria-current={path === to ? 'page' : undefined} className={`whitespace-nowrap rounded-lg px-3 py-3 text-left transition-all hover:bg-white/10 hover:text-[#7dd3fc] xl:px-2 xl:py-2.5 2xl:px-3 ${to === '/contact' ? 'border border-sky-300/30 bg-blue-500/10 font-semibold text-white hover:border-sky-300/60 hover:bg-gradient-to-r hover:from-blue-600 hover:to-sky-400 hover:text-white hover:shadow-md' : ''} ${path === to ? 'bg-white/10 font-semibold text-[#7dd3fc] xl:bg-transparent xl:text-[#7dd3fc]' : 'text-white/85'}`} onClick={() => setOpen(false)}><span className="inline-flex items-center gap-2"><NavIcon to={to} />{label}</span></AppLink> })}
         </div>
-        {soundButton('mx-auto my-2 xl:hidden')}
+        {soundButton('mx-auto my-2 inline-flex xl:hidden')}
         <div className="mx-auto flex items-center gap-1 rounded-xl border border-sky-300/25 bg-[#061a33] p-1 text-xs font-bold shadow-inner xl:hidden" role="group" aria-label="Language / භාෂාව"><button type="button" aria-pressed={!isSinhala} onClick={() => setLanguage('en')} className={`rounded-lg px-3 py-2 transition-all ${!isSinhala ? 'bg-gradient-to-r from-blue-600 to-sky-400 text-white shadow-md' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>EN</button><button type="button" aria-pressed={isSinhala} onClick={() => setLanguage('si')} className={`rounded-lg px-3 py-2 transition-all ${isSinhala ? 'bg-gradient-to-r from-blue-600 to-sky-400 text-white shadow-md' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>සිං</button></div>
         <AppLink to="/contact" className="mt-1 rounded-full bg-amber-500 px-4 py-3 text-center text-xs font-bold text-[#041225] shadow-md transition hover:-translate-y-0.5 hover:bg-[#7dd3fc] xl:hidden" onClick={() => setOpen(false)}>{isSinhala ? 'ආරම්භ කරන්න' : 'Get Started'}</AppLink>
       </div>
-      {soundButton('hidden xl:grid')}
+      {soundButton('hidden xl:inline-flex')}
       <div className="hidden shrink-0 items-center gap-1 rounded-xl border border-sky-300/25 bg-[#061a33] p-1 text-xs font-bold shadow-inner xl:flex" role="group" aria-label="Language / භාෂාව"><button type="button" aria-pressed={!isSinhala} onClick={() => setLanguage('en')} className={`rounded-lg px-3 py-2 transition-all ${!isSinhala ? 'bg-gradient-to-r from-blue-600 to-sky-400 text-white shadow-md' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>EN</button><button type="button" aria-pressed={isSinhala} onClick={() => setLanguage('si')} className={`rounded-lg px-3 py-2 transition-all ${isSinhala ? 'bg-gradient-to-r from-blue-600 to-sky-400 text-white shadow-md' : 'text-slate-300 hover:bg-white/10 hover:text-white'}`}>සිං</button></div>
       <AppLink to="/contact" className="hidden shrink-0 whitespace-nowrap rounded-full bg-amber-500 px-5 py-2.5 text-xs font-bold text-[#041225] shadow-md transition hover:-translate-y-0.5 hover:bg-[#7dd3fc] xl:inline-flex">{isSinhala ? 'ආරම්භ කරන්න' : 'Get Started'} <span className="ml-2">↗</span></AppLink>
       <button type="button" className="grid size-11 shrink-0 place-items-center rounded-xl border border-white/20 bg-white/[0.06] text-white transition hover:bg-white/15 xl:hidden" aria-expanded={open} aria-controls="main-menu" aria-label={open ? 'Close navigation menu' : 'Open navigation menu'} onClick={() => setOpen(!open)}><span className="text-xl" aria-hidden="true">{open ? '×' : '☰'}</span></button>
@@ -402,13 +426,14 @@ function Intro({ eyebrow: label, title, copy, icon }) {
 
 function Mathematics({ language = 'en' }) {
   const si = language === 'si'
+  const [expandedCourses, setExpandedCourses] = useState({})
   const siTitles = ['1–9 ශ්‍රේණි ගණිතය', 'සාමාන්‍ය පෙළ ගණිතය', 'උසස් පෙළ සංයුක්ත ගණිතය']
-  const siDescriptions = ['එක් එක් ශ්‍රේණියට ගැළපෙන පාඩම් මඟින් ගණිතයේ ශක්තිමත් පදනමක් ගොඩනඟන්න.', 'විෂය නිර්දේශය හොඳින් අවබෝධ කරගෙන විභාග ප්‍රශ්න සඳහා ක්‍රමානුකූලව සූදානම් වන්න.', 'උසස් සංකල්ප තේරුම් ගෙන අභියෝගාත්මක ගැටලු විසඳීමේ හැකියාව වර්ධනය කරගන්න.']
+  const siDescriptions = ['සෑම දරුවෙකුම ඉගෙන ගන්නේ වෙනස් ආකාරයකටය. විශ්වාසය ගොඩනඟමින්, ගණිතමය චින්තනය වර්ධනය කරමින්, අනාගත සාර්ථකත්වයට ශක්තිමත් පදනමක් සැකසීම අපගේ අරමුණයි.', 'සෑම සිසුවෙකුටම සාර්ථක වීමට හැකියාව ඇත. පුද්ගලික මඟපෙන්වීම මඟින් දුෂ්කරතා ජයගෙන, ගණිත දැනුම ශක්තිමත් කර, O/L විභාගයට විශ්වාසයෙන් මුහුණ දීමට අවශ්‍ය කුසලතා වර්ධනය කරයි.', 'උසස් චින්තනය විවෘත කරගන්න. ඔබේ හැකියාව වර්ධනය කරගන්න. විශිෂ්ටත්වය අත්කරගන්න.']
   const siTags = ['ශක්තිමත් මූලික දැනුම', 'විභාග සූදානම', 'උසස් මට්ටමේ ඉගෙනීම']
   const siPoints = [
-    ['ශ්‍රේණියට ගැළපෙන පාඩම්', 'ගණනය සහ සංකල්ප පුහුණුව', 'අභ්‍යාස, පුනරීක්ෂණය සහ පුද්ගලික අවධානය'],
-    ['සම්පූර්ණ විෂය නිර්දේශය', 'පසුගිය සහ ආදර්ශ ප්‍රශ්න පත්‍ර', 'සැලසුම්ගත පුනරීක්ෂණය සහ කාල කළමනාකරණය'],
-    ['ශුද්ධ සහ ව්‍යවහාරික ගණිතය', 'ගැටලු විසඳීම සහ නිබන්ධන', 'පසුගිය ප්‍රශ්න පත්‍ර සහ ක්‍රමානුකූල සූදානම'],
+    ['එක් එක් සිසුවාගේ ඉගෙනුම් හැකියාව අනුව පුද්ගලික අවධානය.', 'ඉගෙනීමේ දුෂ්කරතා හඳුනාගෙන විශේෂ මඟපෙන්වීම ලබාදීම.', 'පාසල් ගණිත විෂය නිර්දේශය සම්පූර්ණයෙන් ආවරණය කිරීම.', 'පියවරෙන් පියවර ගැටලු විසඳීම.', 'නිතිපතා අභ්‍යාස, පුනරීක්ෂණ සහ ප්‍රගති ඇගයීම්.', 'ස්වාධීන චින්තනය, විශ්වාසය සහ අධ්‍යාපනික වර්ධනය දිරිමත් කිරීම.'],
+    ['O/L ගණිත විෂය නිර්දේශය සම්පූර්ණයෙන් ආවරණය කිරීම.', 'ශක්තීන් සහ දුර්වලතා හඳුනාගැනීමට පුද්ගලික ඇගයීම්.', 'දුෂ්කර පාඩම් සහ අභියෝගාත්මක සංකල්ප සඳහා විශේෂ අවධානය.', 'පියවරෙන් පියවර සවිස්තරාත්මක විසඳුම් සමඟ ආදර්ශ ප්‍රශ්න පත්‍ර සාකච්ඡා.', 'ලකුණු දීමේ ක්‍රම සහ විභාග තාක්ෂණ සමඟ පසුගිය ප්‍රශ්න පත්‍ර සාකච්ඡා.', 'පුද්ගලික පුනරීක්ෂණ සැලසුම් සහ අඛණ්ඩ ප්‍රගති අධීක්ෂණය.', 'ගැටලු විසඳීමේ හැකියාව, විශ්වාසය සහ විභාග සූදානම වර්ධනය කිරීම.'],
+    ['ශුද්ධ සහ ව්‍යවහාරික ගණිතය සම්පූර්ණයෙන් ආවරණය කිරීම.', 'එක් එක් සිසුවාගේ අවබෝධය සහ හැකියාව අනුව පුද්ගලික මඟපෙන්වීම.', 'දැනුමේ හිඩැස් හඳුනාගෙන දුෂ්කර සංකල්ප ශක්තිමත් කිරීම.', 'න්‍යායන්, සූත්‍ර සහ උසස් ගැටලු පිළිබඳ සවිස්තරාත්මක පැහැදිලි කිරීම්.', 'සම්පූර්ණ විසඳුම් සමඟ ආදර්ශ ප්‍රශ්න පත්‍ර සාකච්ඡා.', 'ලකුණු දීමේ ක්‍රම පැහැදිලි කරමින් වසරෙන් වසර A/L පසුගිය ප්‍රශ්න පත්‍ර සාකච්ඡා.', 'අභියෝගාත්මක විභාග ප්‍රශ්න සඳහා විශේෂ මඟපෙන්වීම.', 'පුද්ගලික පුනරීක්ෂණ, ප්‍රගති අධීක්ෂණ සහ විභාග උපායමාර්ග.', 'ස්වාධීන චින්තනය සහ අධ්‍යාපනික විශිෂ්ටත්වය කරා යාමට අවශ්‍ය විශ්වාසය වර්ධනය කිරීම.'],
   ]
   return <section id="mathematics" className="bg-[#f6f7f8] py-12 lg:py-16"><div className={wrap}>
     <Intro eyebrow={si ? 'ගණිත අධ්‍යාපනය' : 'MATHEMATICS EDUCATION'} icon="math" title={si ? 'සෑම ඉදිරි පියවරකටම ශක්තිමත් පදනමක්.' : 'A strong foundation for every next step.'} copy={si ? 'මූලික සංකල්පවල සිට උසස් ගැටලු විසඳීම දක්වා, එක් එක් සිසුවාගේ ඉගෙනුම් රටාවට ගැළපෙන ලෙස පාඩම් සකස් කර ඇත.' : 'From first principles to advanced problem-solving, lessons are shaped around the way each student learns.'} />
@@ -417,7 +442,8 @@ function Mathematics({ language = 'en' }) {
         <div className="flex items-center justify-between"><span aria-hidden="true" className="grid size-12 place-items-center bg-soft font-serif text-3xl text-gold">{c.icon}</span><span className="text-[0.65rem] font-bold uppercase tracking-[0.16em] text-slate-500">{si ? siTags[index] : c.tag}</span></div>
         <h3 className="mt-6 font-serif text-2xl leading-snug text-navy">{si ? siTitles[index] : c.title}</h3>
         <p className="mt-3 leading-relaxed text-slate-600">{si ? siDescriptions[index] : c.description}</p>
-        <ul className="my-6 space-y-3 border-t border-slate-200 pt-6 text-sm">{c.points.map((p, pointIndex) => <li key={p} className="flex gap-3"><span aria-hidden="true" className="text-gold">✓</span>{si ? siPoints[index][pointIndex] : p}</li>)}</ul>
+        <ul id={`course-details-${c.id}`} className="mt-6 space-y-3 border-t border-slate-200 pt-6 text-sm">{c.points.slice(0, expandedCourses[c.id] ? c.points.length : 3).map((p, pointIndex) => <li key={p} className="flex items-start gap-3"><span aria-hidden="true" className="mt-0.5 shrink-0 text-gold">✓</span><span>{si ? siPoints[index][pointIndex] : p}</span></li>)}</ul>
+        {c.points.length > 3 && <button type="button" aria-expanded={Boolean(expandedCourses[c.id])} aria-controls={`course-details-${c.id}`} onClick={() => setExpandedCourses(current => ({ ...current, [c.id]: !current[c.id] }))} className="mb-6 inline-flex min-h-10 items-center self-start rounded-md text-sm font-bold text-navy underline decoration-[#40E0D0] underline-offset-4 transition hover:text-[#1769ff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1769ff]">{expandedCourses[c.id] ? (si ? 'අඩුවෙන් බලන්න' : 'See less') : (si ? 'තව බලන්න' : 'See more')}</button>}
         <AppLink to={['/mathematics/grade-1-9', '/mathematics/ol', '/mathematics/al-combined'][index]} className="mt-auto text-sm font-bold text-navy hover:text-gold">{si ? 'වැඩිදුර ඉගෙන ගන්න' : 'Learn more'} <Arrow diagonal /></AppLink>
       </article>)}
     </div>
@@ -627,7 +653,7 @@ function ContactPreview({ language = 'en' }) {
               <div><h3 className="font-serif text-2xl">{si ? 'ගණිතය සහ චෙස්' : 'Mathematics & chess'}</h3><p className="mt-2 leading-7 text-slate-600">{si ? 'පාසල් ගණිතයේ සිට චෙස් පුහුණුව දක්වා සිසුන්ට සහ පවුල්වලට සහායක ඉගෙනුමක්.' : 'Supportive learning for students and families, from school mathematics to chess coaching.'}</p></div>
             </div>
           </div>
-          <a href="tel:+94715437643" className="mt-5 inline-flex min-h-12 items-center justify-center gap-3 self-start rounded-full bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:from-yellow-500 hover:via-orange-600 hover:to-red-600">{si ? 'විමසීමට අමතන්න' : 'Call to enquire'} <Arrow diagonal /></a>
+          <a href="tel:+94715437643" className="mt-5 inline-flex min-h-12 items-center justify-center gap-3 self-start rounded-full bg-gradient-to-r from-emerald-500 via-emerald-500 to-green-600 px-6 py-3 text-sm font-semibold text-white shadow-md shadow-emerald-950/25 transition hover:-translate-y-0.5 hover:from-emerald-400 hover:to-green-500">{si ? 'විමසීමට අමතන්න' : 'Call to enquire'} <Arrow diagonal /></a>
         </div>
       </div>
     </div>
@@ -664,7 +690,7 @@ function Contact({ language = 'en' }) {
     <section className="relative overflow-hidden bg-navy-dark text-white">
       <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-36 size-[34rem] rounded-full border border-[#40E0D0]/10" />
       <div className={`${wrap} relative grid items-center gap-8 py-12 sm:py-16 lg:grid-cols-[1.15fr_.85fr] lg:gap-14 lg:py-20`}>
-        <div><SectionEyebrow icon="math">CONTACT / ENQUIRIES</SectionEyebrow><h1 className="mt-5 max-w-3xl font-serif text-[clamp(1.7rem,3.8vw,2.7rem)] leading-[1.02] tracking-tight">Let’s plan your <em className="text-gold">next step.</em></h1><p className="mt-5 max-w-2xl text-lg leading-8 text-slate-300">Have questions about mathematics classes or chess coaching? Get in touch to discuss your learning goals, find the right programme and learn more about available class arrangements.</p><div className="mt-8 flex flex-wrap gap-3"><a href="tel:+94715437643" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-amber-500 px-5 py-3 text-sm font-bold text-navy-dark transition hover:-translate-y-0.5 hover:brightness-110"><ContactIcon type="phone" />Call Now</a><a href="#enquiry-form" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-white/25 px-5 py-3 text-sm font-semibold text-white transition hover:border-[#40E0D0]/60 hover:bg-white/[0.06]">Send an Enquiry <span aria-hidden="true">↓</span></a></div></div>
+        <div><SectionEyebrow icon="math">CONTACT / ENQUIRIES</SectionEyebrow><h1 className="mt-5 max-w-3xl font-serif text-[clamp(1.7rem,3.8vw,2.7rem)] leading-[1.02] tracking-tight">Let’s plan your <em className="text-gold">next step.</em></h1><p className="mt-5 max-w-2xl text-lg leading-8 text-slate-300">Have questions about mathematics classes or chess coaching? Get in touch to discuss your learning goals, find the right programme and learn more about available class arrangements.</p><div className="mt-8 flex flex-wrap gap-3"><a href="tel:+94715437643" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-emerald-500 via-emerald-500 to-green-600 px-5 py-3 text-sm font-bold text-white shadow-md shadow-emerald-950/25 transition hover:-translate-y-0.5 hover:from-emerald-400 hover:to-green-500"><ContactIcon type="phone" />Call Now</a><a href="#enquiry-form" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-white/25 px-5 py-3 text-sm font-semibold text-white transition hover:border-[#40E0D0]/60 hover:bg-white/[0.06]">Send an Enquiry <span aria-hidden="true">↓</span></a></div></div>
         <aside className="rounded-2xl border border-white/10 bg-white/[0.04] p-6 sm:p-8"><p className="text-xs font-bold tracking-[0.2em] text-[#b7fbf4]">START WITH A CONVERSATION</p><h2 className="mt-4 font-serif text-2xl leading-snug sm:text-3xl">Find a programme that fits the student.</h2><p className="mt-3 leading-7 text-slate-300">Talk through goals, current level and class arrangements for Mathematics or Chess Coaching.</p><div className="mt-6 flex flex-wrap gap-2"><span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-slate-300">Mathematics</span><span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-slate-300">Chess Coaching</span><span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs text-slate-300">Individual or group</span></div></aside>
       </div>
     </section>
@@ -673,7 +699,7 @@ function Contact({ language = 'en' }) {
       <div className={wrap}><div className="max-w-3xl"><SectionEyebrow icon="phone">CALL OR MESSAGE</SectionEyebrow><h2 className="mt-4 font-serif text-3xl sm:text-4xl">Let’s talk about your learning goals.</h2><p className="mt-4 leading-7 text-slate-300">Choose either contact number for class enquiries. Feel free to call or message to discuss suitable learning programmes and arrangements.</p></div>
         <div className="mt-7 divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04]">{contactNumbers.map(({ international, display }) => {
           const whatsappNumber = international.replace(/\D/g, '')
-          return <article key={international} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"><div><p className="text-xs font-bold tracking-[0.18em] text-slate-400">CLASS ENQUIRIES</p><a href={`tel:${international}`} aria-label={`Call ${display}`} className="mt-2 inline-flex text-2xl font-semibold tracking-wide text-white tabular-nums transition hover:text-[#b7fbf4] sm:text-3xl">{display}</a></div><div className="flex flex-wrap gap-3"><a href={`tel:${international}`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-white/10 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-white/15"><ContactIcon type="phone" />Call</a><a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-emerald-300/25 px-4 py-2.5 text-sm font-semibold text-emerald-100 transition hover:bg-emerald-300/10"><ContactIcon type="whatsapp" />WhatsApp (if available)</a></div></article>
+          return <article key={international} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"><div><p className="text-xs font-bold tracking-[0.18em] text-slate-400">CLASS ENQUIRIES</p><a href={`tel:${international}`} aria-label={`Call ${display}`} className="mt-2 inline-flex text-2xl font-semibold tracking-wide text-white tabular-nums transition hover:text-[#b7fbf4] sm:text-3xl">{display}</a></div><div className="flex flex-wrap gap-3"><a href={`tel:${international}`} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-emerald-500 via-emerald-500 to-green-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-emerald-950/25 transition hover:-translate-y-0.5 hover:from-emerald-400 hover:to-green-500"><ContactIcon type="phone" />Call</a><a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 via-blue-500 to-sky-400 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-blue-950/25 transition hover:-translate-y-0.5 hover:from-blue-500 hover:to-sky-300"><ContactIcon type="whatsapp" />WhatsApp (if available)</a></div></article>
         })}</div><p className="mt-4 text-xs leading-5 text-slate-400">WhatsApp links open only if the number is registered with WhatsApp.</p>
       </div>
     </section>
@@ -689,14 +715,23 @@ function Contact({ language = 'en' }) {
       <div className="rounded-2xl bg-navy-dark p-6 text-white sm:p-8"><SectionEyebrow icon="thinking">WHY GET IN TOUCH?</SectionEyebrow><h2 className="mt-4 font-serif text-2xl sm:text-3xl">More than just classes.</h2><div className="mt-5 grid gap-4 sm:grid-cols-3">{contactReasons.map(([icon, title, copy]) => <article key={title} className="rounded-xl border border-white/10 bg-white/[0.035] p-4"><span className="grid size-9 place-items-center rounded-lg bg-[#40E0D0]/10 text-[#b7fbf4]"><ContactIcon type={icon} /></span><h3 className="mt-3 font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-300">{copy}</p></article>)}</div></div>
     </div></section>
 
-    <section className="bg-navy-dark py-12 text-white sm:py-16"><div className={`${wrap} flex flex-col items-start justify-between gap-6 rounded-2xl border border-white/10 bg-white/[0.035] p-6 sm:p-8 lg:flex-row lg:items-center lg:p-10`}><div><p className="text-xs font-bold tracking-[0.18em] text-[#b7fbf4]">START WITH A CONVERSATION</p><h2 className="mt-3 max-w-3xl font-serif text-3xl leading-tight sm:text-4xl">Every great learning journey starts with a conversation.</h2><p className="mt-3 max-w-2xl leading-7 text-slate-300">Whether you’re looking for mathematics support or a structured chess learning programme, feel free to get in touch.</p></div><div className="flex flex-wrap gap-3"><a href="tel:+94715437643" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-amber-500 px-5 py-3 text-sm font-bold text-navy-dark transition hover:-translate-y-0.5 hover:brightness-110"><ContactIcon type="phone" />Call Now</a><a href={`https://wa.me/94715437643?text=${simpleWhatsAppMessage}`} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-emerald-300/30 px-5 py-3 text-sm font-semibold text-emerald-100 transition hover:bg-emerald-300/10"><ContactIcon type="whatsapp" />WhatsApp (if available)</a></div></div></section>
+    <section className="bg-navy-dark py-12 text-white sm:py-16"><div className={`${wrap} flex flex-col items-start justify-between gap-6 rounded-2xl border border-white/10 bg-white/[0.035] p-6 sm:p-8 lg:flex-row lg:items-center lg:p-10`}><div><p className="text-xs font-bold tracking-[0.18em] text-[#b7fbf4]">START WITH A CONVERSATION</p><h2 className="mt-3 max-w-3xl font-serif text-3xl leading-tight sm:text-4xl">Every great learning journey starts with a conversation.</h2><p className="mt-3 max-w-2xl leading-7 text-slate-300">Whether you’re looking for mathematics support or a structured chess learning programme, feel free to get in touch.</p></div><div className="flex flex-wrap gap-3"><a href="tel:+94715437643" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-emerald-500 via-emerald-500 to-green-600 px-5 py-3 text-sm font-bold text-white shadow-md shadow-emerald-950/25 transition hover:-translate-y-0.5 hover:from-emerald-400 hover:to-green-500"><ContactIcon type="phone" />Call Now</a><a href={`https://wa.me/94715437643?text=${simpleWhatsAppMessage}`} target="_blank" rel="noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-blue-600 via-blue-500 to-sky-400 px-5 py-3 text-sm font-semibold text-white shadow-md shadow-blue-950/25 transition hover:-translate-y-0.5 hover:from-blue-500 hover:to-sky-300"><ContactIcon type="whatsapp" />WhatsApp (if available)</a></div></div></section>
   </>
 }
 
 function Footer({ language = 'en' }) {
   const si = language === 'si'
   return <footer className="site-chrome fixed inset-x-0 bottom-0 z-40 border-t border-sky-300/15 py-2.5 text-xs text-slate-300 shadow-[0_-12px_40px_#020b1880] backdrop-blur-xl"><div className={`${wrap} flex flex-col gap-2 text-white`}>
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1"><p className="footer-tagline text-xs font-semibold sm:text-sm">{si ? 'පැහැදිලිව ඉගෙන ගන්න. සීමාවෙන් ඔබ්බට සිතන්න.' : 'Learn with clarity. Think beyond.'}</p><p className="footer-motto hidden text-[0.65rem] text-slate-400 xl:block">{si ? 'සීමාවෙන් ඔබ්බට සිතන අයෙකු වීමේ මාවත.' : 'The road to becoming a thinker beyond the frame.'}</p><p className="ml-auto text-[0.65rem] sm:text-xs">© {new Date().getFullYear()} W.M.H.S. Wickramarathana</p></div>
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <p className="footer-tagline text-xs font-semibold sm:text-sm">{si ? 'පැහැදිලිව ඉගෙන ගන්න. සීමාවෙන් ඔබ්බට සිතන්න.' : 'Learn with clarity. Think beyond.'}</p>
+      <div role="group" aria-label="Explore, Focus, Progress" className="mx-auto flex items-center gap-3 sm:gap-4">
+        <span className="inline-flex items-center gap-2 text-[0.58rem] font-bold tracking-[0.14em] text-slate-200"><span aria-hidden="true" className="signal-bubble signal-red" />EXPLORE</span>
+        <span className="inline-flex items-center gap-2 text-[0.58rem] font-bold tracking-[0.14em] text-slate-200"><span aria-hidden="true" className="signal-bubble signal-yellow" />FOCUS</span>
+        <span className="inline-flex items-center gap-2 text-[0.58rem] font-bold tracking-[0.14em] text-slate-200"><span aria-hidden="true" className="signal-bubble signal-green" />PROGRESS</span>
+      </div>
+      <p className="footer-motto hidden text-[0.65rem] text-slate-400 xl:block">{si ? 'සීමාවෙන් ඔබ්බට සිතන අයෙකු වීමේ මාවත.' : 'The road to becoming a thinker beyond the frame.'}</p>
+      <p className="ml-auto text-[0.65rem] sm:text-xs">© {new Date().getFullYear()} W.M.H.S. Wickramarathana</p>
+    </div>
   </div></footer>
 }
 function PageIntro({ eyebrow: label, title, copy }) {
@@ -1029,7 +1064,7 @@ function PrincipleCards({ items, chess = false }) {
 function AboutPage({ language = 'en' }) {
   const si = language === 'si'
   if (si) return <>
-    <section className="bg-navy-dark py-14 text-white sm:py-20"><div className={wrap}><SectionEyebrow icon="mind">උපදේශකයා ගැන</SectionEyebrow><h1 className="mt-5 max-w-4xl font-serif text-[clamp(1.7rem,3.8vw,2.7rem)] leading-[1.02]">විද්‍යාව, තාක්ෂණය සහ උපායමාර්ගික සිතීම <span className="text-[#40E0D0]">ඉගෙනීමට එක් කරමින්.</span></h1><p className="mt-5 text-xl font-semibold">W.M.H.S. Wickramarathana</p><p className="mt-4 max-w-3xl text-lg leading-8 text-slate-300">භෞතික විද්‍යා උපාධිධාරියෙකු ලෙසත්, කාර්මික ඉංජිනේරු පද්ධති සහ මෘදුකාංග සංවර්ධන පසුබිමක් සමඟත්, ගණිතය සහ චෙස් අධ්‍යාපනයට විශ්ලේෂණාත්මක සිතීම, ක්‍රමානුකූල ගැටලු විසඳීම සහ ප්‍රායෝගික අවබෝධය ගෙන එමි.</p><a href="#teaching-approach" className="mt-7 inline-block rounded-lg bg-amber-500 px-5 py-3 font-bold text-navy-dark">ඉගැන්වීමේ ක්‍රමය බලන්න ↓</a></div></section>
+    <section className="bg-navy-dark py-14 text-white sm:py-20"><div className={wrap}><SectionEyebrow icon="mind">උපදේශකයා ගැන</SectionEyebrow><h1 className="mt-5 max-w-4xl font-serif text-[clamp(1.7rem,3.8vw,2.7rem)] leading-[1.02]">සෑම සිසුවෙකුටම <span className="text-[#40E0D0]">සාර්ථක වීමට හැකියාව ඇත.</span></h1><p className="mt-5 text-xl font-semibold">W.M.H.S. Wickramarathana</p><p className="mt-4 max-w-3xl text-lg leading-8 text-slate-300">සෑම සිසුවෙකුම සුවිශේෂී වන අතර, ඔවුන්ගේ හැකියාවන්, ඉගෙනීමේ වේගය සහ ශක්තීන් එකිනෙකාට වෙනස් බව මම විශ්වාස කරමි. මගේ ඉගැන්වීමේ ප්‍රවේශය විෂය නිර්දේශය සම්පූර්ණ කිරීමෙන් පමණක් සීමා නොවේ. එක් එක් සිසුවා තනි තනිව අවබෝධ කරගෙන, ඔවුන්ගේ දුර්වලතා හඳුනාගෙන, ශක්තීන් වර්ධනය කරමින් අඛණ්ඩ දියුණුව කරා මඟපෙන්වීමට මම අවධානය යොමු කරමි.</p><p className="mt-5 max-w-3xl border-l-2 border-[#40E0D0] pl-4 text-lg font-semibold leading-8 text-white">මගේ අරමුණ ගණිතය ඉගැන්වීම සහ චෙස් පුහුණු කිරීම පමණක් නොව, විශ්වාසයෙන් යුත් ස්වාධීන චින්තකයන් බිහිකරමින්, සෑම සිසුවෙකුටම තම ඉහළම හැකියාව කරා ළඟාවීමට උපකාර කිරීමයි.</p><a href="#teaching-approach" className="mt-7 inline-block rounded-lg bg-amber-500 px-5 py-3 font-bold text-navy-dark">ඉගැන්වීමේ ක්‍රමය බලන්න ↓</a></div></section>
     <section className="bg-white py-14"><div className={wrap}><h2 className={h2}>අධ්‍යාපනික සහ වෘත්තීය ගමන</h2><div className="mt-7 grid gap-5 md:grid-cols-2"><article className="rounded-2xl border p-6"><h3 className="font-serif text-2xl text-navy">භෞතික විද්‍යාව පිළිබඳ විද්‍යාවේදී උපාධිය</h3><p className="mt-2 text-slate-600">රුහුණ විශ්වවිද්‍යාලය</p><p className="mt-4 leading-7 text-slate-600">භෞතික විද්‍යා අධ්‍යයනයෙන් ගණිතමය අවබෝධය, විද්‍යාත්මක තර්කනය සහ විශ්ලේෂණාත්මක සිතීම වර්ධනය වේ.</p></article><article className="rounded-2xl border p-6"><h3 className="font-serif text-2xl text-navy">වෘත්තීය හා තාක්ෂණික පසුබිම</h3><ul className="mt-4 space-y-3 text-slate-600"><li>ජාවා මෘදුකාංග සංවර්ධනය පිළිබඳ පුළුල් පුහුණුව</li><li>කාර්මික පද්ධති ඉංජිනේරුවෙකු ලෙස පළපුරුද්ද</li><li>මෘදුකාංග ඉංජිනේරු පුහුණු අත්දැකීම්</li></ul></article></div></div></section>
     <section id="teaching-approach" className="bg-[#f5f7fa] py-14"><div className={wrap}><h2 className={h2}>සංකල්පය තේරුම් ගන්න. තර්කය හඳුනාගන්න. ස්වාධීනව විසඳන්න.</h2><p className="mt-4 max-w-3xl leading-7 text-slate-600">සූත්‍ර සහ ක්‍රම කටපාඩම් කිරීම වෙනුවට, ගණිත සංකල්ප පිළිබඳ සැබෑ අවබෝධයක් ගොඩනැගීම මගේ ඉගැන්වීමේ අරමුණයි. සිසුන්ට හේතුව විමසීමට, විවිධ අදහස් ගවේෂණය කිරීමට සහ තමන්ගේම විසඳුම් සොයාගැනීමට මඟපෙන්වමි.</p><div className="mt-7 grid gap-4 sm:grid-cols-2">{[['සංකල්ප අවබෝධය','සූත්‍ර භාවිතයට පෙර ගණිත මූලධර්ම තේරුම් ගන්න.'],['තර්කානුකූල සිතීම','සම්බන්ධතා, රටා සහ තාර්කික සබඳතා හඳුනාගන්න.'],['ස්වාධීන ගැටලු විසඳීම','විවිධ විසඳුම් ක්‍රම සලකා ස්වාධීනව සිතන්න.'],['ප්‍රායෝගික අවබෝධය','ගණිතය සැබෑ ජීවිතයේ යෙදුම් සමඟ සම්බන්ධ කරන්න.']].map(([title,copy])=><article key={title} className="rounded-xl border bg-white p-5"><h3 className="font-semibold text-navy">{title}</h3><p className="mt-2 text-slate-600">{copy}</p></article>)}</div></div></section>
     <section className="bg-navy py-14 text-white"><div className={wrap}><h2 className={h2}>ගණිතය සහ චෙස්. එකම අරමුණක්.</h2><p className="mt-4 max-w-3xl leading-7 text-slate-300">විෂයයන් දෙකම තාර්කික තර්කනය, ඉවසීම, විශ්ලේෂණය සහ ස්වාධීන ගැටලු විසඳීම වර්ධනය කරයි. විභාගවලින් ඔබ්බට සිතන, විශ්වාසයෙන් යුත් සිසුන් බිහිකිරීම අපගේ අරමුණයි.</p><AppLink to="/contact" className="mt-6 inline-block rounded-lg bg-amber-500 px-5 py-3 font-bold text-navy-dark">සම්බන්ධ වන්න <Arrow /></AppLink></div></section>
@@ -1050,7 +1085,7 @@ function AboutPage({ language = 'en' }) {
       <div aria-hidden="true" className="pointer-events-none absolute -right-48 -top-48 size-[38rem] rounded-full border border-white/[0.07]" />
       <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-[26rem] rounded-full border border-[#40E0D0]/10" />
       <div className={`${wrap} relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.05fr_.95fr] lg:gap-16 lg:py-20`}>
-        <div><SectionEyebrow icon="mind">ABOUT THE INSTRUCTOR</SectionEyebrow><h1 className="mt-5 max-w-3xl font-serif text-[clamp(1.7rem,3.8vw,2.7rem)] leading-[1.02]">Science, technology and strategic thinking <span className="text-[#40E0D0]">— brought into learning.</span></h1><p className="mt-5 text-lg font-semibold text-white">W.M.H.S. Wickramarathana</p><p className="mt-3 max-w-2xl leading-7 text-slate-300">A Physical Science graduate with a background in industrial engineering systems and software development, bringing analytical thinking, structured problem-solving and practical understanding into Mathematics and Chess education.</p><div className="mt-7 flex flex-wrap gap-3"><a href="#teaching-approach" className="inline-flex min-h-12 items-center justify-center rounded-lg bg-amber-500 px-5 py-3 text-sm font-bold text-navy-dark transition hover:-translate-y-0.5">Explore My Teaching Approach <Arrow /></a><AppLink to="/contact" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/20 px-5 py-3 text-sm font-semibold text-white transition hover:border-[#40E0D0]/60 hover:bg-white/5">Get in Touch <Arrow diagonal /></AppLink></div></div>
+        <div><SectionEyebrow icon="mind">ABOUT THE INSTRUCTOR</SectionEyebrow><h1 className="mt-5 max-w-3xl font-serif text-[clamp(1.7rem,3.8vw,2.7rem)] leading-[1.02]">Every Student Has the <span className="text-[#40E0D0]">Potential to Succeed.</span></h1><p className="mt-5 text-lg font-semibold text-white">W.M.H.S. Wickramarathana</p><p className="mt-3 max-w-2xl leading-7 text-slate-300">I believe that every student is unique, with different abilities, learning speeds and strengths. My teaching approach goes beyond completing the syllabus. I focus on understanding each student individually, identifying their weaknesses, developing their strengths and guiding them towards continuous improvement.</p><p className="mt-5 max-w-2xl border-l-2 border-[#40E0D0] pl-4 text-lg font-semibold leading-7 text-white">My goal is not simply to teach Mathematics and train students in Chess, but to develop confident, independent thinkers and help every student achieve their highest potential.</p><div className="mt-7 flex flex-wrap gap-3"><a href="#teaching-approach" className="inline-flex min-h-12 items-center justify-center rounded-lg bg-amber-500 px-5 py-3 text-sm font-bold text-navy-dark transition hover:-translate-y-0.5">Explore My Teaching Approach <Arrow /></a><AppLink to="/contact" className="inline-flex min-h-12 items-center justify-center rounded-lg border border-white/20 px-5 py-3 text-sm font-semibold text-white transition hover:border-[#40E0D0]/60 hover:bg-white/5">Get in Touch <Arrow diagonal /></AppLink></div></div>
         <div className="relative mx-auto w-full max-w-lg">
           <div className="absolute -inset-3 rounded-[2rem] border border-[#40E0D0]/20" />
           <div className="relative overflow-hidden rounded-[1.65rem] border border-white/10 bg-[#102a49] p-5 shadow-2xl sm:p-7">
@@ -1122,6 +1157,11 @@ function routePath() { return window.location.pathname.split('/').filter(Boolean
 
 function CredentialsBanner({ language = 'en' }) {
   const isSinhala = language === 'si'
+  const viewportRef = useRef(null)
+  const dragRef = useRef(null)
+  const suppressClickRef = useRef(false)
+  const pauseAutoAdvanceRef = useRef(false)
+  const lastInteractionRef = useRef(0)
   const englishProgramme = [
     { icon: 'syllabus', title: '100% Syllabus Coverage', detail: 'Complete coverage of the prescribed syllabus, ensuring that every subject area and topic is thoroughly taught.' },
     { icon: 'concept', title: 'Concept-Based Learning', detail: 'Developing a strong foundation and deep understanding of mathematical concepts rather than relying solely on memorisation.' },
@@ -1155,9 +1195,94 @@ function CredentialsBanner({ language = 'en' }) {
     model: 'M8 3h8m-7 0v4h6V3m-9 2H5v16h14V5h-1m-9 8 2 2 4-4',
   }
   const programmeLabel = programme.map(item => item.title + '. ' + item.detail).join(' · ')
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
+    const interval = window.setInterval(() => {
+      const viewport = viewportRef.current
+      if (!viewport || pauseAutoAdvanceRef.current || Date.now() - lastInteractionRef.current < 5000) return
+      if (viewport.scrollLeft + viewport.clientWidth >= viewport.scrollWidth - 4) {
+        viewport.scrollTo({ left: 0, behavior: 'smooth' })
+        return
+      }
+      const firstItem = viewport.querySelector('.credential-item')
+      const track = viewport.querySelector('.credentials-track')
+      if (!firstItem || !track) return
+      const gap = Number.parseFloat(window.getComputedStyle(track).columnGap) || 0
+      viewport.scrollBy({ left: firstItem.getBoundingClientRect().width + gap, behavior: 'smooth' })
+    }, 4500)
+    return () => window.clearInterval(interval)
+  }, [])
   return <section aria-label={isSinhala ? 'චෙස් සහ ගණිත ඇකඩමියේ ඉගැන්වීමේ ක්‍රමවේදය සහ අධ්‍යයන කැපවීම්' : 'Chess and Maths Academy teaching methodology and academic commitments'} className="credentials-banner site-chrome sticky top-[4.5rem] z-40 border-y border-sky-300/15 text-white">
-    <div className="credentials-marquee" role="marquee">
-      {[0, 1].map(copy => <div key={copy} aria-hidden={copy === 1 ? 'true' : undefined} className="credentials-track">{programme.map(item => <span key={item.title} className="credential-item"><span aria-hidden="true" className="credential-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={iconPaths[item.icon]} /></svg></span><span className="credential-copy"><strong>{item.title}</strong><span>{item.detail}</span></span><span className="credentials-separator" aria-hidden="true">✦</span></span>)}</div>)}
+    <div
+      className="credentials-carousel"
+      onMouseEnter={() => { pauseAutoAdvanceRef.current = true }}
+      onMouseLeave={event => { pauseAutoAdvanceRef.current = event.currentTarget.contains(document.activeElement) }}
+      onFocusCapture={() => { pauseAutoAdvanceRef.current = true }}
+      onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) pauseAutoAdvanceRef.current = event.currentTarget.matches(':hover') }}
+    >
+      <div
+        ref={viewportRef}
+        className="credentials-viewport"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label={isSinhala ? 'ඉගැන්වීමේ විශේෂාංග' : 'Teaching features'}
+        onTouchStart={() => { pauseAutoAdvanceRef.current = true }}
+        onTouchEnd={event => {
+          lastInteractionRef.current = Date.now()
+          pauseAutoAdvanceRef.current = event.currentTarget.contains(document.activeElement)
+        }}
+        onTouchCancel={() => { pauseAutoAdvanceRef.current = false }}
+        onPointerDown={event => {
+          if (event.pointerType !== 'mouse' || event.button !== 0) return
+          dragRef.current = { pointerId: event.pointerId, startX: event.clientX, scrollLeft: event.currentTarget.scrollLeft, moved: false }
+          event.currentTarget.setPointerCapture(event.pointerId)
+          pauseAutoAdvanceRef.current = true
+        }}
+        onPointerMove={event => {
+          const drag = dragRef.current
+          if (!drag || drag.pointerId !== event.pointerId) return
+          const delta = event.clientX - drag.startX
+          if (Math.abs(delta) > 4) drag.moved = true
+          if (drag.moved) event.currentTarget.scrollLeft = drag.scrollLeft - delta
+        }}
+        onPointerUp={event => {
+          const drag = dragRef.current
+          if (!drag || drag.pointerId !== event.pointerId) return
+          if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
+          suppressClickRef.current = drag.moved
+          dragRef.current = null
+          pauseAutoAdvanceRef.current = event.currentTarget.matches(':hover') || event.currentTarget.contains(document.activeElement)
+          if (suppressClickRef.current) window.setTimeout(() => { suppressClickRef.current = false }, 0)
+        }}
+        onPointerCancel={event => {
+          dragRef.current = null
+          pauseAutoAdvanceRef.current = event.currentTarget.matches(':hover') || event.currentTarget.contains(document.activeElement)
+        }}
+      >
+        <div className="credentials-track">{programme.map(item => <button
+          key={item.title}
+          type="button"
+          className="credential-item"
+          aria-label={`${item.title}. ${item.detail}`}
+          onClick={event => {
+            if (suppressClickRef.current) {
+              event.preventDefault()
+              suppressClickRef.current = false
+              return
+            }
+            const viewport = viewportRef.current
+            if (viewport) {
+              const itemLeft = event.currentTarget.getBoundingClientRect().left - viewport.getBoundingClientRect().left + viewport.scrollLeft
+              viewport.scrollTo({ left: itemLeft, behavior: 'smooth' })
+            }
+            lastInteractionRef.current = Date.now()
+          }}
+        >
+          <span aria-hidden="true" className="credential-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={iconPaths[item.icon]} /></svg></span>
+          <span className="credential-copy"><strong>{item.title}</strong><span>{item.detail}</span></span>
+          <span className="credentials-separator" aria-hidden="true">✦</span>
+        </button>)}</div>
+      </div>
     </div>
     <span className="sr-only">{programmeLabel}</span>
   </section>
