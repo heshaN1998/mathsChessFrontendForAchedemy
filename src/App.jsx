@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import logoUrl from './assets/Neon Green Maths Logo transparent.png'
 import instructorPhotoUrl from './assets/me.jfif'
+import homeLessonImageOne from './assets/001.jpg'
+import homeLessonImageTwo from './assets/002.jpg'
 
 const courses = [
   { id: 'grade-1-9', number: '01', icon: '∑', title: 'Grade 1–9 Mathematics', description: 'Every child learns differently. The goal is to build confidence, develop mathematical thinking and create a strong foundation for future success.', points: ['Individual attention based on each student’s learning ability.', 'Identify learning difficulties and provide special guidance.', 'Complete coverage of the school mathematics syllabus.', 'Step-by-step problem-solving.', 'Regular exercises, revision and progress assessments.', 'Encourage independent thinking, confidence and academic growth.'], tag: 'Strong foundations' },
@@ -367,6 +369,8 @@ function TopicExperience({ topic, frame }) {
 }function Hero({ language = 'en' }) {
   const si = language === 'si'
   const [showMath, setShowMath] = useState(false)
+  const [showHomeLessonImages, setShowHomeLessonImages] = useState(false)
+  const homeLessonGalleryRef = useRef(null)
   const [activeTopic, setActiveTopic] = useState(mathematicsTopics[0])
   const [activeSlide, setActiveSlide] = useState(0)
   useEffect(() => {
@@ -374,13 +378,25 @@ function TopicExperience({ topic, frame }) {
     const timer = window.setInterval(() => setActiveSlide(current => (current + 1) % activeTopic.slides.length), 5000)
     return () => window.clearInterval(timer)
   }, [showMath, activeTopic, activeSlide])
+  useEffect(() => {
+    const gallery = homeLessonGalleryRef.current
+    if (!showHomeLessonImages || !gallery) return undefined
+    if (!gallery.open) gallery.showModal()
+    return () => { if (gallery.open) gallery.close() }
+  }, [showHomeLessonImages])
   return <section id="home" className="relative isolate overflow-hidden bg-navy-dark text-white">
     <div aria-hidden="true" className="pointer-events-none absolute -right-32 top-1/4 size-96 rounded-full border border-white/10" />
     <div className={`${wrap} grid items-start gap-12 pt-12 pb-16 sm:pt-14 sm:pb-20 lg:grid-cols-[1.1fr_.9fr] lg:gap-20 lg:pt-14 lg:pb-20`}>
       <div>
-        <div className="lesson-banner relative mb-4 inline-flex max-w-full items-center gap-2.5 overflow-hidden rounded-lg border border-sky-300/60 px-4 py-3 text-sm font-semibold text-white shadow-[0_0_24px_#3b82f630]">
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="relative z-10 size-5 shrink-0"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/></svg>
-          <span className="relative z-10 drop-shadow-[0_1px_2px_#422006]">{si ? 'ඔබේ නිවසේදී පාඩම්' : 'Lessons at your home'}</span><span className="relative z-10 rounded-xl bg-[#061a33]/35 px-2.5 py-1 text-white ring-1 ring-inset ring-white/35">{si ? 'තනි පුද්ගල' : 'Individual'}</span><span className="relative z-10 drop-shadow-[0_1px_2px_#422006]">{si ? 'හෝ' : 'or'}</span><span className="relative z-10 rounded-xl bg-[#061a33]/35 px-2.5 py-1 text-white ring-1 ring-inset ring-white/35">{si ? 'කණ්ඩායම් පන්ති' : 'Group classes'}</span>
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <div className="lesson-banner relative inline-flex max-w-full items-center gap-2.5 overflow-hidden rounded-lg border border-sky-300/60 px-4 py-3 text-sm font-semibold text-white shadow-[0_0_24px_#3b82f630]">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="relative z-10 size-5 shrink-0"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9M9 20v-6h6v6"/></svg>
+            <span className="relative z-10 drop-shadow-[0_1px_2px_#422006]">{si ? 'ඔබේ නිවසේදී පාඩම්' : 'Lessons at your home'}</span><span className="relative z-10 rounded-xl bg-[#061a33]/35 px-2.5 py-1 text-white ring-1 ring-inset ring-white/35">{si ? 'තනි පුද්ගල' : 'Individual'}</span><span className="relative z-10 drop-shadow-[0_1px_2px_#422006]">{si ? 'හෝ' : 'or'}</span><span className="relative z-10 rounded-xl bg-[#061a33]/35 px-2.5 py-1 text-white ring-1 ring-inset ring-white/35">{si ? 'කණ්ඩායම් පන්ති' : 'Group classes'}</span>
+          </div>
+          <button type="button" aria-haspopup="dialog" aria-controls="home-lesson-gallery" aria-expanded={showHomeLessonImages} onClick={() => setShowHomeLessonImages(true)} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-yellow-300/70 bg-gradient-to-r from-yellow-400 via-orange-500 to-red-600 px-3 py-2 text-xs font-semibold text-white shadow-[0_0_16px_#f9731640] transition hover:from-yellow-500 hover:via-orange-600 hover:to-red-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-yellow-300">
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-4 shrink-0"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></svg>
+            {si ? 'දැන්වීම් බලන්න' : 'View Flyers'}
+          </button>
         </div>
         <div className="hero-badge inline-flex max-w-full flex-wrap items-center gap-3 rounded-md border border-[#40E0D0]/35 bg-gradient-to-r from-[#40E0D0]/10 to-white/[0.04] px-4 py-2.5 shadow-[0_0_22px_#40e0d014,inset_0_1px_0_#ffffff12] backdrop-blur-sm sm:gap-4 sm:px-5" role="img" aria-label="Mathematics teaching and chess coaching">
           <p className="m-0 text-[0.58rem] font-bold tracking-[0.12em] text-[#b7fbf4] sm:text-xs sm:tracking-[0.18em]">{si ? 'ගණිත ඉගැන්වීම සහ චෙස් පුහුණුව' : 'MATHEMATICS TEACHING & CHESS COACHING'}</p>
@@ -417,6 +433,33 @@ function TopicExperience({ topic, frame }) {
         <figcaption className="mt-4 text-center font-serif italic text-slate-300">{showMath ? (si ? 'පැහැදිලි අදහසක් ගොඩනඟා විශ්වාසයෙන් භාවිතා කරන්න.' : 'Build a clear idea, then use it with confidence.') : (si ? 'සෑම විශිෂ්ට පියවරක්ම අවබෝධයෙන් ඇරඹේ.' : 'Every great move begins with understanding.')}</figcaption>
       </figure>
     </div>
+    {showHomeLessonImages && <dialog
+      ref={homeLessonGalleryRef}
+      id="home-lesson-gallery"
+      aria-labelledby="home-lesson-gallery-title"
+      onClose={() => setShowHomeLessonImages(false)}
+      onKeyDown={event => { if (event.key === 'Escape') event.currentTarget.close() }}
+      onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close() }}
+      className="lesson-gallery m-auto max-h-[92dvh] w-[min(96vw,72rem)] max-w-none overflow-y-auto rounded-2xl border border-white/15 bg-[#061a33] p-4 text-white shadow-2xl sm:p-6"
+    >
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <div>
+          <p className="text-xs font-bold tracking-[0.18em] text-[#7dd3fc]">{si ? 'නිවසේ පාඩම්' : 'HOME LESSONS'}</p>
+          <h2 id="home-lesson-gallery-title" className="mt-1 font-serif text-xl sm:text-2xl">{si ? 'ගණිතය සහ චෙස් පුහුණුව' : 'Mathematics & Chess Coaching'}</h2>
+        </div>
+        <button type="button" autoFocus aria-label={si ? 'වසන්න' : 'Close'} onClick={() => homeLessonGalleryRef.current?.close()} className="grid size-10 shrink-0 place-items-center rounded-lg border border-white/20 text-2xl text-white transition hover:bg-white/10">×</button>
+      </div>
+      <div className="grid gap-4 md:grid-cols-2">
+        <figure className="m-0 rounded-xl border border-white/10 bg-white/[0.04] p-2">
+          <img src={homeLessonImageOne} alt={si ? 'ගණිතය සහ චෙස් පුහුණුව පිළිබඳ දැන්වීම 001' : 'Mathematics and chess coaching flyer 001'} className="mx-auto max-h-[72dvh] w-full rounded-lg object-contain" />
+          <figcaption className="pt-2 text-center text-xs text-slate-300">001.jpg</figcaption>
+        </figure>
+        <figure className="m-0 rounded-xl border border-white/10 bg-white/[0.04] p-2">
+          <img src={homeLessonImageTwo} alt={si ? 'ගණිතය සහ චෙස් පුහුණුව පිළිබඳ දැන්වීම 002' : 'Mathematics and chess coaching flyer 002'} className="mx-auto max-h-[72dvh] w-full rounded-lg object-contain" />
+          <figcaption className="pt-2 text-center text-xs text-slate-300">002.jpg</figcaption>
+        </figure>
+      </div>
+    </dialog>}
   </section>
 }
 function SectionEyebrow({ icon, children }) {
@@ -1151,8 +1194,9 @@ function NotFound() {
 
 function routePath() { return window.location.pathname.split('/').filter(Boolean).join('/') ? '/' + window.location.pathname.split('/').filter(Boolean).join('/') : '/' }
 
-function CredentialsBanner({ language = 'en' }) {
+function CredentialsBanner({ language = 'en', path }) {
   const isSinhala = language === 'si'
+  const isChessCoaching = path === '/chess-coaching'
   const viewportRef = useRef(null)
   const dragRef = useRef(null)
   const suppressClickRef = useRef(false)
@@ -1179,6 +1223,41 @@ function CredentialsBanner({ language = 'en' }) {
     ['ආදර්ශ ප්‍රශ්න පත්‍ර සාකච්ඡා', 'විභාග සූදානම, නිවැරදිභාවය සහ කාල කළමනාකරණය වර්ධනය කිරීමට පුළුල් ආදර්ශ ප්‍රශ්න පත්‍ර පුහුණුව ලබා දෙමු.'],
   ]
   const programme = englishProgramme.map((item, index) => isSinhala ? { ...item, title: sinhalaProgramme[index][0], detail: sinhalaProgramme[index][1] } : item)
+  const sinhalaChessCoachingProgramme = [
+    { text: '♟️ දරුවාගේ අනාගතය වෙනුවෙන් අදම චෙස් ක්‍රීඩාවට හුරු කරමු!', emphasis: true },
+    { text: 'කුඩා කාලයේ සිටම චෙස් ක්‍රීඩාව ඉගෙන ගැනීම දරුවෙකුගේ ජීවිතයට ලබාදිය හැකි වටිනාම ත්‍යාගයක්.' },
+    { text: 'අද චෙස් ක්‍රීඩාවෙන් ලබන පුහුණුව, හෙට දවසේ නව පාසලකට හෝ නව විශ්වවිද්‍යාලයකට පිවිසෙන විට පමණක් නොව, ජීවිතයේ ඕනෑම අභියෝගයකට සාර්ථකව මුහුණ දීමටත් මහඟු ශක්තියක් වේ.' },
+    { text: '♟️ වයස අවුරුදු 5 සිට 20 දක්වා දූ දරුවන් සඳහා,' },
+    { text: 'චෙස් ක්‍රීඩාවේ A අකුරේ සිට Z දක්වා සියලුම මූලික හා උසස් දැනුම සමඟ ක්‍රමානුකූල පුහුණුවක් ලබාදීමට මම සූදානම්.', emphasis: true },
+    { text: 'චෙස් ක්‍රීඩාව තුළින් දරුවාට,' },
+    { text: '🧠 බුද්ධිමය හැකියාව වර්ධනය කරගැනීමට' },
+    { text: '🎯 අවධානය සහ මතක ශක්තිය දියුණු කරගැනීමට' },
+    { text: '💡 තීරණ ගැනීමේ හැකියාව වැඩි කරගැනීමට' },
+    { text: '♟️ උපායශීලීව සිතීමට' },
+    { text: '🏆 ජය පරාජය සම සිතින් භාරගැනීමට' },
+    { text: '💪 ආත්මවිශ්වාසය වර්ධනය කරගැනීමට' },
+    { text: 'අවස්ථාව ලැබේ.' },
+    { text: 'අද පුංචි පියවරක් තබන්න. හෙට දවසේ දක්ෂ චෙස් ක්‍රීඩකයෙකු බිහි කරන්න!', emphasis: true },
+    { text: "♟️ Let's Learn Chess – From A to Z!", italic: true },
+  ]
+  const englishChessCoachingProgramme = [
+    { text: '♟️ Help your child discover chess today for a brighter future!', emphasis: true },
+    { text: 'Learning chess from an early age is one of the most valuable gifts you can give a child.' },
+    { text: 'The training children gain through chess today gives them strength not only when entering a new school or university tomorrow, but also to face any challenge in life successfully.' },
+    { text: '♟️ For children aged 5 to 20,' },
+    { text: 'I am ready to provide structured coaching from A to Z in chess, covering all essential fundamentals and advanced knowledge.', emphasis: true },
+    { text: 'Chess gives children the opportunity to:' },
+    { text: '🧠 Develop intellectual ability' },
+    { text: '🎯 Improve concentration and memory' },
+    { text: '💡 Strengthen decision-making skills' },
+    { text: '♟️ Think strategically' },
+    { text: '🏆 Learn to accept winning and losing with composure' },
+    { text: '💪 Build self-confidence' },
+    { text: 'Take a small step today. Help shape tomorrow’s skilled chess player!', emphasis: true },
+    { text: "♟️ Let's Learn Chess – From A to Z!", italic: true },
+  ]
+  const chessCoachingProgramme = isSinhala ? sinhalaChessCoachingProgramme : englishChessCoachingProgramme
+  const bannerItems = isChessCoaching ? chessCoachingProgramme : programme
   const iconPaths = {
     academy: 'M3 10 12 3l9 7M5 9v11h14V9M9 20v-6h6v6',
     syllabus: 'm5 12 4 4L19 6M4 4h16v16H4z',
@@ -1190,7 +1269,9 @@ function CredentialsBanner({ language = 'en' }) {
     pastpaper: 'M6 3h9l5 5v13H6zM14 3v6h6M9 13h8m-8 4h8',
     model: 'M8 3h8m-7 0v4h6V3m-9 2H5v16h14V5h-1m-9 8 2 2 4-4',
   }
-  const programmeLabel = programme.map(item => item.title + '. ' + item.detail).join(' · ')
+  const programmeLabel = isChessCoaching
+    ? chessCoachingProgramme.map(item => item.text).join(' · ')
+    : programme.map(item => item.title + '. ' + item.detail).join(' · ')
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined
     const interval = window.setInterval(() => {
@@ -1208,7 +1289,7 @@ function CredentialsBanner({ language = 'en' }) {
     }, 4500)
     return () => window.clearInterval(interval)
   }, [])
-  return <section aria-label={isSinhala ? 'චෙස් සහ ගණිත ඇකඩමියේ ඉගැන්වීමේ ක්‍රමවේදය සහ අධ්‍යයන කැපවීම්' : 'Chess and Maths Academy teaching methodology and academic commitments'} className="credentials-banner site-chrome sticky top-[4.5rem] z-40 border-y border-sky-300/15 text-white">
+  return <section aria-label={isChessCoaching ? isSinhala ? 'චෙස් පුහුණුව පිළිබඳ තොරතුරු' : 'Chess coaching information' : isSinhala ? 'චෙස් සහ ගණිත ඇකඩමියේ ඉගැන්වීමේ ක්‍රමවේදය සහ අධ්‍යයන කැපවීම්' : 'Chess and Maths Academy teaching methodology and academic commitments'} className={`credentials-banner site-chrome sticky top-[4.5rem] z-40 border-y border-sky-300/15 text-white${isChessCoaching ? ' chess-coaching-banner' : ''}`}>
     <div
       className="credentials-carousel"
       onMouseEnter={() => { pauseAutoAdvanceRef.current = true }}
@@ -1221,7 +1302,7 @@ function CredentialsBanner({ language = 'en' }) {
         className="credentials-viewport"
         role="region"
         aria-roledescription="carousel"
-        aria-label={isSinhala ? 'ඉගැන්වීමේ විශේෂාංග' : 'Teaching features'}
+        aria-label={isChessCoaching ? isSinhala ? 'චෙස් පුහුණුව පිළිබඳ විස්තර' : 'Chess coaching details' : isSinhala ? 'ඉගැන්වීමේ විශේෂාංග' : 'Teaching features'}
         onTouchStart={() => { pauseAutoAdvanceRef.current = true }}
         onTouchEnd={event => {
           lastInteractionRef.current = Date.now()
@@ -1255,11 +1336,11 @@ function CredentialsBanner({ language = 'en' }) {
           pauseAutoAdvanceRef.current = event.currentTarget.matches(':hover') || event.currentTarget.contains(document.activeElement)
         }}
       >
-        <div className="credentials-track">{programme.map(item => <button
-          key={item.title}
+        <div className="credentials-track">{bannerItems.map(item => <button
+          key={isChessCoaching ? item.text : item.title}
           type="button"
           className="credential-item"
-          aria-label={`${item.title}. ${item.detail}`}
+          aria-label={isChessCoaching ? item.text : `${item.title}. ${item.detail}`}
           onClick={event => {
             if (suppressClickRef.current) {
               event.preventDefault()
@@ -1274,8 +1355,15 @@ function CredentialsBanner({ language = 'en' }) {
             lastInteractionRef.current = Date.now()
           }}
         >
-          <span aria-hidden="true" className="credential-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={iconPaths[item.icon]} /></svg></span>
-          <span className="credential-copy"><strong>{item.title}</strong><span>{item.detail}</span></span>
+          <span aria-hidden="true" className="credential-icon">{isChessCoaching
+            ? '♟'
+            : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={iconPaths[item.icon]} /></svg>}
+          </span>
+          {!isChessCoaching && <span aria-hidden="true" className="credential-check">✅</span>}
+          <span className="credential-copy">{isChessCoaching
+            ? <span className={`credential-message${item.emphasis ? ' emphasis' : ''}${item.italic ? ' italic' : ''}`}>{item.text}</span>
+            : <><strong>{item.title}</strong><span>{item.detail}</span></>}
+          </span>
           <span className="credentials-separator" aria-hidden="true">✦</span>
         </button>)}</div>
       </div>
@@ -1301,6 +1389,6 @@ function App() {
   else if (path === '/about') page = <AboutPage language={language} />
   else if (path === '/contact') page = <Contact language={language} />
   else page = <NotFound />
-  return <><Navbar path={path} language={language} setLanguage={setLanguage} /><div aria-hidden="true" className="h-[4.5rem]" /><CredentialsBanner language={language} /><main key={path}>{page}</main><div aria-hidden="true" className="h-36 sm:h-24" /><Footer language={language} /></>
+  return <><Navbar path={path} language={language} setLanguage={setLanguage} /><div aria-hidden="true" className="h-[4.5rem]" /><CredentialsBanner language={language} path={path} /><main key={path}>{page}</main><div aria-hidden="true" className="h-36 sm:h-24" /><Footer language={language} /></>
 }
 export default App
